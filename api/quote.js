@@ -47,15 +47,29 @@ export default function quote(req, res) {
   }
 
   const params = new URL(req.url, "http://localhost").searchParams;
-  const symbol = (params.get("symbol") ?? "").trim();
-  if (params.getAll("symbol").length !== 1 || !/^\d{6}$/.test(symbol)) {
-    return send(400, { message: "请输入 6 位数字股票代码。" });
+  const byName = params.has("name");
+  const field = byName ? "name" : "symbol";
+  const value = (params.get(field) ?? "").trim();
+  if (byName && params.has("symbol")) {
+    return send(400, { message: "请按股票代码或中文名称查询。" });
+  }
+  if (
+    params.getAll(field).length !== 1 ||
+    !value ||
+    (!byName && !/^\d{6}$/.test(value))
+  ) {
+    return send(400, {
+      message: byName ? "请输入股票中文名称。" : "请输入 6 位数字股票代码。",
+    });
   }
 
+  const symbol = byName
+    ? Object.keys(instruments).find((code) => instruments[code].name === value)
+    : value;
   const instrument = instruments[symbol];
   if (!instrument) {
     return send(404, {
-      message: `模拟数据中未收录 ${symbol}。可试试下方示例。`,
+      message: `模拟数据中未收录 ${value}。可试试下方示例。`,
     });
   }
 
