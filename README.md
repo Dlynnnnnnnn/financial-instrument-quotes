@@ -34,3 +34,8 @@ npm run dev
 [在 Render 上部署](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FDlynnnnnnnn%2Ffinancial-instrument-quotes)
 
 根目录的 `render.yaml` 定义了一个免费 Node.js Web Service。构建命令为 `npm ci --include=dev && npm run build`，启动命令为 `npm start`。在本地执行 `npm run build` 和 `npm start` 后，可在 `http://127.0.0.1:10000` 验证生产模式。部署后，Render 提供的同一个 HTTPS 地址同时托管页面和 `/api/quote`。
+
+## 网页字体
+
+- 页首站名与主标题使用仓耳非白 W05，随站点提供[仓耳字库授权声明](public/font-licenses/tsanger-feibai.pdf)。
+- 正文使用 Yusei Magic，遵循 [SIL Open Font License 1.1](public/font-licenses/yusei-magic-ofl.txt)。字体未覆盖的字形由浏览器使用系统字体显示。

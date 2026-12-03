@@ -1,6 +1,18 @@
+@font-face {
+  font-family: "Tsanger Feibai W05";
+  src: url("./fonts/tsanger-feibai-w05.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Yusei Magic";
+  src: url("./fonts/yusei-magic.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
 :root {
   color-scheme: light;
-  font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--body-font);
   color: #20211f;
   background: #e9e8e4;
   --ink: #20211f;
@@ -8,8 +20,8 @@
   --paper: #f5f4ef;
   --rule: #adaca3;
   --blue: #2444a3;
-  --mono: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
-  --editorial: "Instrument Serif", Georgia, "Noto Serif CJK SC", "Songti SC", SimSun, serif;
+  --title-font: "Tsanger Feibai W05", "Songti SC", SimSun, serif;
+  --body-font: "Yusei Magic", KaiTi, "Kaiti SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   font-synthesis: weight;
 }
 * {
@@ -55,8 +67,9 @@ input:focus-visible {
   border-bottom-width: 1px;
 }
 .brand {
+  font-family: var(--title-font);
   font-size: 14px;
-  font-weight: 750;
+  font-weight: 400;
   letter-spacing: 0.06em;
 }
 .header-status {
@@ -87,7 +100,7 @@ input:focus-visible {
 }
 .eyebrow {
   color: var(--muted);
-  font: 12px/1.45 var(--mono), "Microsoft YaHei", sans-serif;
+  font: 12px/1.45 var(--body-font);
   letter-spacing: 0.07em;
 }
 .intro {
@@ -106,7 +119,7 @@ input:focus-visible {
 }
 .intro h1 {
   margin: 0 0 11px;
-  font: 800 clamp(44px, 6.4vw, 84px)/1.08 var(--editorial);
+  font: 400 clamp(44px, 6.4vw, 84px)/1.08 var(--title-font);
   letter-spacing: -0.065em;
 }
 .intro p {
@@ -140,7 +153,7 @@ input:focus-visible {
   border-right: 1px solid var(--rule);
 }
 .search h2 {
-  font: 800 22px/1.2 var(--editorial);
+  font: 800 22px/1.2 var(--body-font);
   margin: 0 0 15px;
 }
 .search-modes {
@@ -184,7 +197,7 @@ input:focus-visible {
   background: var(--paper);
   border: 1px solid #84837a;
   border-radius: 0;
-  font: 16px/1.3 var(--mono);
+  font: 16px/1.3 var(--body-font);
   letter-spacing: 0.05em;
 }
 .search input[name="name"] {
@@ -220,7 +233,7 @@ input:focus-visible {
 }
 .stock-suggestions li span:last-child {
   color: var(--muted);
-  font: 12px var(--mono);
+  font: 12px var(--body-font);
 }
 .search-empty {
   margin: 6px 0 0;
@@ -253,11 +266,11 @@ input:focus-visible {
   align-items: baseline;
   justify-content: space-between;
   margin: 8px 0 7px;
-  font: 800 15px/1.3 var(--editorial);
+  font: 800 15px/1.3 var(--body-font);
 }
 .examples h3 span {
   color: var(--muted);
-  font: 12px var(--mono), sans-serif;
+  font: 12px var(--body-font);
 }
 .stock-index {
   display: grid;
@@ -289,7 +302,7 @@ input:focus-visible {
   box-shadow: inset 2px 0 var(--blue);
 }
 .example span:last-child {
-  font: 12px var(--mono);
+  font: 12px var(--body-font);
   color: var(--muted);
 }
 .results {
@@ -321,7 +334,7 @@ input:focus-visible {
   gap: 8px 15px;
 }
 .quote h2 {
-  font: 800 clamp(33px, 4.1vw, 55px)/1.12 var(--editorial);
+  font: 800 clamp(33px, 4.1vw, 55px)/1.12 var(--body-font);
   letter-spacing: -0.045em;
   margin: 6px 0 0;
 }
@@ -331,7 +344,7 @@ input:focus-visible {
 }
 .quote-unit {
   color: var(--muted);
-  font: 12px/1.45 var(--mono), sans-serif;
+  font: 12px/1.45 var(--body-font);
   white-space: nowrap;
 }
 .price-row {
@@ -342,13 +355,13 @@ input:focus-visible {
   margin: 5px 0 13px;
 }
 .price {
-  font: 400 clamp(40px, 6.25vw, 86px)/1.05 var(--editorial);
+  font: 400 clamp(40px, 6.25vw, 86px)/1.05 var(--body-font);
   letter-spacing: -0.06em;
   font-variant-numeric: lining-nums;
 }
 .move {
   color: var(--move);
-  font: 700 14px/1.5 var(--mono);
+  font: 700 14px/1.5 var(--body-font);
   white-space: nowrap;
 }
 .chart {
@@ -391,7 +404,7 @@ input:focus-visible {
 .chart-scale,
 .chart-dates {
   color: var(--muted);
-  font: 11px/1.2 var(--mono);
+  font: 11px/1.2 var(--body-font);
 }
 .chart-dates {
   display: flex;
@@ -423,7 +436,7 @@ input:focus-visible {
   min-height: 240px;
 }
 .placeholder h2 {
-  font: 800 27px/1.22 var(--editorial);
+  font: 800 27px/1.22 var(--body-font);
   margin: 0;
 }
 .placeholder p,

@@ -13,3 +13,10 @@
 !/src/
 !/src/*.css
 !/src/*.jsx
+!/src/fonts/
+!/src/fonts/tsanger-feibai-w05.woff2
+!/src/fonts/yusei-magic.woff2
+!/public/
+!/public/font-licenses/
+!/public/font-licenses/tsanger-feibai.pdf
+!/public/font-licenses/yusei-magic-ofl.txt
