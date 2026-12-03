@@ -10,14 +10,45 @@ const money = new Intl.NumberFormat("en-US", {
 const signed = (value) =>
   `${value > 0 ? "+" : value < 0 ? "−" : ""}${money.format(Math.abs(value))}`;
 
-function Brand() {
+function MarketDoodle() {
+  const canvas = useRef(null);
+
+  useEffect(() => {
+    const ctx = canvas.current.getContext("2d");
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, 386, 164);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    function ink(path, color, width) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke(new Path2D(path));
+    }
+
+    const blue = "#2444a3";
+    const pencil = "#494945";
+    ctx.setLineDash([2, 5]);
+    ink("M28 42 Q141 44 275 41 M27 72 Q153 70 275 72 M27 101 Q151 103 275 102", "#a9a9a2", 1);
+    ctx.setLineDash([]);
+    ink("M35 30 Q31 90 34 132 Q137 138 278 132 M31 135 Q179 138 268 134", pencil, 1.15);
+    ink("M57 133 L56 107 L78 106 L78 134 M91 134 L91 96 L113 95 L113 134 M127 133 L128 103 L150 102 L150 134 M164 134 L166 81 L187 81 L187 134 M202 133 L203 68 L224 67 L224 133 M240 133 L239 56 L262 54 L263 133", pencil, 1.25);
+    ink("M59 126 L74 112 M93 116 L109 99 M94 129 L109 111 M132 123 L147 108 M168 109 L184 94 M169 124 L183 110 M205 95 L220 79 M206 110 L220 96 M206 124 L219 111 M243 82 L258 66 M244 100 L258 83 M245 115 L257 102", "#808078", 0.85);
+    ink("M43 94 Q58 86 78 77 T113 65 Q125 63 141 75 Q150 80 163 71 Q197 43 222 41 Q235 42 255 33 L285 14 M262 16 Q273 11 286 13 Q284 24 279 35", blue, 2.85);
+    ink("M220 44 Q241 45 258 36 L282 20 M23 108 L39 108 M30 101 L30 116", blue, 1.1);
+    ink("M322 48 C348 44 368 58 366 82 C365 104 344 120 322 116 C297 112 287 95 290 76 C293 58 305 50 322 48 Z M325 53 C349 51 361 64 360 83 C356 102 341 112 324 110 C303 108 293 94 296 77 C298 64 309 55 325 53 Z", blue, 1.35);
+    ink("M315 69 L328 83 L339 67 M328 81 L328 99 M316 83 L340 82 M317 90 L339 89", blue, 2.35);
+    ink("M352 30 Q360 27 362 18 Q362 27 371 31 Q363 33 361 42 Q360 34 352 30 Z M307 127 L299 137 M316 131 L315 143 M293 122 L282 126 M10 62 L20 67 M15 60 L13 70", blue, 1.6);
+  }, []);
+
   return (
-    <div className="brand">
-      <span className="brand-icon" aria-hidden="true">
-        ↗
-      </span>
-      <span>金融标的行情查询系统</span>
-    </div>
+    <canvas
+      className="market-doodle"
+      width={772}
+      height={328}
+      ref={canvas}
+      aria-hidden="true"
+    />
   );
 }
 
@@ -56,8 +87,8 @@ function Chart({ quote }) {
         bottom - ((close - floor) / (ceiling - floor)) * plotHeight,
       ]);
 
-      ctx.strokeStyle = "#3b4137";
-      ctx.setLineDash([2, 4]);
+      ctx.strokeStyle = "#9d9c93";
+      ctx.setLineDash([2, 5]);
       for (let index = 0; index < 4; index++) {
         const row = margin + (index / 3) * plotHeight;
         ctx.beginPath();
@@ -68,7 +99,7 @@ function Chart({ quote }) {
       ctx.setLineDash([]);
 
       const area = ctx.createLinearGradient(0, 0, 0, bottom);
-      area.addColorStop(0, `${series}38`);
+      area.addColorStop(0, `${series}22`);
       area.addColorStop(1, `${series}00`);
       ctx.beginPath();
       ctx.moveTo(margin, bottom);
@@ -126,18 +157,19 @@ function Chart({ quote }) {
 }
 
 function Quote({ data }) {
+  const trend = data.change < 0 ? "negative" : data.change > 0 ? "positive" : "flat";
   return (
-    <article className={`quote panel ${data.change < 0 ? "negative" : ""}`}>
+    <article className={`quote panel ${trend}`}>
       <div className="quote-top">
         <div>
           <div className="eyebrow">
-            <span className="signal" /> {data.symbol}{" "}
+            {data.symbol}{" "}
             <span className="separator">/</span> {data.exchange}
           </div>
           <h2>{data.name}</h2>
         </div>
         <span className="quote-unit">
-          CNY <span>·</span> 人民币
+          收盘价 <span>·</span> CNY
         </span>
       </div>
       <div className="price-row">
@@ -199,17 +231,18 @@ function App() {
     <>
       <header className="header">
         <div className="container header-inner">
-          <Brand />
-          <span className="header-status">
-            <span className="signal" />
-            模拟行情
-          </span>
+          <span className="brand">金融标的行情查询系统</span>
+          <span className="header-status">模拟行情</span>
         </div>
       </header>
       <main className="container main">
         <div className="intro">
-          <h1>股票行情查询</h1>
-          <p>按股票名称或 A 股代码查询模拟报价与近期收盘走势。</p>
+          <div>
+            <div className="eyebrow intro-market">沪深 A 股 · 人民币</div>
+            <h1>股票行情查询</h1>
+            <p>输入中文、英文、拼音或股票代码，查看收盘价与走势。</p>
+          </div>
+          <MarketDoodle />
         </div>
         <div className="board">
           <StockSearch lookup={lookup} selectedSymbol={state.data?.symbol} />
@@ -223,7 +256,6 @@ function App() {
               <Quote data={state.data} />
             ) : (
               <div className="panel placeholder">
-                <span className="eyebrow">查询结果</span>
                 <h2>{state.loading ? "正在查询…" : "未能显示行情"}</h2>
                 {state.error && <p>{state.error}</p>}
               </div>

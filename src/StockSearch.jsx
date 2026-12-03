@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { stocks } from "../api/stocks.js";
 
 function normalize(text) {
@@ -42,6 +42,14 @@ export default function StockSearch({ lookup, selectedSymbol }) {
   const matches = suggest(input, field);
   const expanded = showSuggestions && matches.length > 0;
   const activeStock = expanded ? matches[activeIndex] : undefined;
+
+  useEffect(() => {
+    if (activeStock) {
+      document
+        .getElementById(`stock-option-${activeStock.symbol}`)
+        ?.scrollIntoView({ block: "nearest" });
+    }
+  }, [activeStock]);
 
   function closeSuggestions() {
     setShowSuggestions(false);
@@ -168,19 +176,21 @@ export default function StockSearch({ lookup, selectedSymbol }) {
         </button>
       </form>
       <div className="examples">
-        <h3>查询示例</h3>
-        {stocks.map((stock) => (
-          <button
-            type="button"
-            key={stock.symbol}
-            className="example"
-            aria-pressed={selectedSymbol === stock.symbol}
-            onClick={() => select(stock)}
-          >
-            <span>{stock.name}</span>
-            <span>{stock.symbol}</span>
-          </button>
-        ))}
+        <h3>标的索引 <span>{stocks.length} 只</span></h3>
+        <div className="stock-index">
+          {stocks.map((stock) => (
+            <button
+              type="button"
+              key={stock.symbol}
+              className="example"
+              aria-pressed={selectedSymbol === stock.symbol}
+              onClick={() => select(stock)}
+            >
+              <span>{stock.name}</span>
+              <span>{stock.symbol}</span>
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   );
