@@ -24,6 +24,8 @@ npm run dev
 
 接口为 `GET /api/quote?symbol=600519`。返回 JSON，其中 `source` 为 `mock`，`history` 包含 9 个固定收盘价样本。页面数据仅供课程演示。
 
-## 部署到 Vercel
+## 部署到 Render
 
-在 Vercel 导入该 GitHub 仓库。仓库根目录的 `vercel.json` 已配置 Vite 构建，`api/quote.js` 作为同源 HTTP 接口。也可以在登录 Vercel CLI 后执行 `npx vercel --prod`。
+[在 Render 上部署](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FDlynnnnnnnn%2Fai-money-stock-lab)
+
+根目录的 `render.yaml` 定义了一个免费 Node.js Web Service。构建命令为 `npm ci --include=dev && npm run build`，启动命令为 `npm start`。在本地执行 `npm run build` 和 `npm start` 后，可在 `http://127.0.0.1:10000` 验证生产模式。部署后，Render 提供的同一个 HTTPS 地址同时托管页面和 `/api/quote`。

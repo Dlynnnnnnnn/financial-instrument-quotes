@@ -5,7 +5,7 @@
 !/package-lock.json
 !/index.html
 !/vite.config.js
-!/vercel.json
+!/render.yaml
 !/api/
 !/api/*.js
 !/server/

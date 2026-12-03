@@ -7,10 +7,12 @@
     "node": "^22.12.0 || ^24.0.0"
   },
   "scripts": {
-    "dev": "concurrently -k -n api,web \"node --watch server/local.js\" \"vite --host 127.0.0.1 --strictPort\"",
-    "build": "vite build"
+    "dev": "concurrently -k -n api,web \"node --watch server/index.js\" \"vite --host 127.0.0.1 --strictPort\"",
+    "build": "vite build",
+    "start": "node server/index.js --production"
   },
   "dependencies": {
+    "express": "^5.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
