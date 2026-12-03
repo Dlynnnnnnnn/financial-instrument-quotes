@@ -5,6 +5,12 @@
   font-display: swap;
 }
 @font-face {
+  font-family: "REEJI Zhenyan";
+  src: url("./fonts/reeji-zhenyan.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
   font-family: "Yusei Magic";
   src: url("./fonts/yusei-magic.woff2") format("woff2");
   font-weight: 400;
@@ -21,7 +27,7 @@
   --rule: #adaca3;
   --blue: #2444a3;
   --title-font: "Tsanger Feibai W05", "Songti SC", SimSun, serif;
-  --body-font: "Yusei Magic", KaiTi, "Kaiti SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --body-font: "REEJI Zhenyan", "Yusei Magic", KaiTi, "Kaiti SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   font-synthesis: weight;
 }
 * {

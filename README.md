@@ -38,4 +38,4 @@ npm run dev
 ## 网页字体
 
 - 页首站名与主标题使用仓耳非白 W05，随站点提供[仓耳字库授权声明](public/font-licenses/tsanger-feibai.pdf)。
-- 正文使用 Yusei Magic，遵循 [SIL Open Font License 1.1](public/font-licenses/yusei-magic-ofl.txt)。字体未覆盖的字形由浏览器使用系统字体显示。
+- 正文使用随网站加载的锐字潮牌真言简 2.0（WOFF2），缺字时回退到 Yusei Magic。Yusei Magic 遵循 [SIL Open Font License 1.1](public/font-licenses/yusei-magic-ofl.txt)。字体未覆盖的字形由浏览器使用系统字体显示。

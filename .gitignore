@@ -15,6 +15,7 @@
 !/src/*.jsx
 !/src/fonts/
 !/src/fonts/tsanger-feibai-w05.woff2
+!/src/fonts/reeji-zhenyan.woff2
 !/src/fonts/yusei-magic.woff2
 !/public/
 !/public/font-licenses/
