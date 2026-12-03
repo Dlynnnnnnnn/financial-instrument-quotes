@@ -1,0 +1,22 @@
+{
+  "name": "ai-money-stock-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"node --watch server/local.js\" \"vite --host 127.0.0.1 --strictPort\"",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "vite": "^8.4.1"
+  }
+}

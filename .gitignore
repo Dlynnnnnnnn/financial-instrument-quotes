@@ -1,0 +1,15 @@
+*
+!/.gitignore
+!/README.md
+!/package.json
+!/package-lock.json
+!/index.html
+!/vite.config.js
+!/vercel.json
+!/api/
+!/api/*.js
+!/server/
+!/server/*.js
+!/src/
+!/src/*.css
+!/src/*.jsx
