@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: ai-money-stock-lab
+    name: financial-instrument-quotes
     runtime: node
     plan: free
     buildCommand: npm ci --include=dev && npm run build

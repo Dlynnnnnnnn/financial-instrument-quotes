@@ -1,4 +1,4 @@
-# AI Money · 股票行情查询
+# 金融标的行情查询系统
 
 自然语言处理课程大作业第一阶段。输入 A 股代码，浏览器向 Node.js 接口发出查询，随后展示模拟收盘价、涨跌幅和历史走势。
 
@@ -26,6 +26,6 @@ npm run dev
 
 ## 部署到 Render
 
-[在 Render 上部署](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FDlynnnnnnnn%2Fai-money-stock-lab)
+[在 Render 上部署](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FDlynnnnnnnn%2Ffinancial-instrument-quotes)
 
 根目录的 `render.yaml` 定义了一个免费 Node.js Web Service。构建命令为 `npm ci --include=dev && npm run build`，启动命令为 `npm start`。在本地执行 `npm run build` 和 `npm start` 后，可在 `http://127.0.0.1:10000` 验证生产模式。部署后，Render 提供的同一个 HTTPS 地址同时托管页面和 `/api/quote`。

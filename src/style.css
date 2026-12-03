@@ -69,9 +69,6 @@ input:focus-visible {
   font-size: 25px;
   line-height: 1;
 }
-.brand-dot {
-  color: var(--lime);
-}
 .header-status {
   display: flex;
   align-items: center;

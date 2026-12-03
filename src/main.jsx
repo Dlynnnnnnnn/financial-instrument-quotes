@@ -20,9 +20,7 @@ function Brand() {
       <span className="brand-icon" aria-hidden="true">
         ↗
       </span>
-      <span>
-        AI Money<span className="brand-dot">.</span>
-      </span>
+      <span>金融标的行情查询系统</span>
     </div>
   );
 }
