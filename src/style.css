@@ -179,6 +179,39 @@ input:focus-visible {
   font-family: inherit;
   letter-spacing: normal;
 }
+.stock-suggestions {
+  list-style: none;
+  margin: 5px 0 0;
+  padding: 4px;
+  border: 1px solid #393f37;
+  border-radius: 8px;
+  background: #101212;
+}
+.stock-suggestions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 9px;
+  border-radius: 5px;
+  color: #eeede7;
+  cursor: pointer;
+  font-size: 13px;
+}
+.stock-suggestions li:hover,
+.stock-suggestions li[aria-selected="true"] {
+  background: #252b20;
+  color: var(--lime);
+}
+.stock-suggestions li span:last-child {
+  color: var(--dim);
+  font: 12px var(--mono);
+}
+.search-empty {
+  margin: 6px 2px 0;
+  color: var(--dim);
+  font-size: 12px;
+}
 .submit {
   width: 100%;
   display: flex;

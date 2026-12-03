@@ -1,12 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import StockSearch from "./StockSearch.jsx";
 import "./style.css";
 
-const examples = [
-  ["600519", "贵州茅台"],
-  ["000001", "平安银行"],
-  ["300750", "宁德时代"],
-];
 const money = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
@@ -170,9 +166,6 @@ function Quote({ data }) {
 }
 
 function App() {
-  const [field, setField] = useState("symbol");
-  const [input, setInput] = useState("600519");
-  const byName = field === "name";
   const [state, setState] = useState({ loading: true });
   const pending = useRef(null);
 
@@ -216,74 +209,10 @@ function App() {
       <main className="container main">
         <div className="intro">
           <h1>股票行情查询</h1>
-          <p>按 A 股代码或中文名称查询模拟报价与近期收盘走势。</p>
+          <p>按股票名称或 A 股代码查询模拟报价与近期收盘走势。</p>
         </div>
         <div className="board">
-          <section className="search panel" aria-labelledby="search-title">
-            <h2 id="search-title">查找股票</h2>
-            <form
-              noValidate
-              onSubmit={(event) => {
-                event.preventDefault();
-                lookup({ [field]: input.trim() });
-              }}
-            >
-              <div className="search-modes" role="group" aria-label="查询方式">
-                {[
-                  ["symbol", "按代码"],
-                  ["name", "按中文名称"],
-                ].map(([mode, label]) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    aria-pressed={field === mode}
-                    onClick={() => {
-                      if (field === mode) return;
-                      setField(mode);
-                      setInput("");
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <label htmlFor="stock-query">
-                {byName ? "股票中文名称" : "股票代码"}
-              </label>
-              <input
-                id="stock-query"
-                name={field}
-                type="text"
-                inputMode={byName ? "text" : "numeric"}
-                autoComplete="off"
-                value={input}
-                onChange={(event) => setInput(event.target.value)}
-                placeholder={byName ? "例如 贵州茅台" : "例如 600519"}
-              />
-              <button type="submit" className="submit">
-                查询行情 <span aria-hidden="true">→</span>
-              </button>
-            </form>
-            <div className="examples">
-              <h3>查询示例</h3>
-              {examples.map(([symbol, name]) => (
-                <button
-                  type="button"
-                  key={symbol}
-                  className="example"
-                  aria-pressed={state.data?.symbol === symbol}
-                  onClick={() => {
-                    const value = byName ? name : symbol;
-                    setInput(value);
-                    lookup({ [field]: value });
-                  }}
-                >
-                  <span>{name}</span>
-                  <span>{symbol}</span>
-                </button>
-              ))}
-            </div>
-          </section>
+          <StockSearch lookup={lookup} selectedSymbol={state.data?.symbol} />
           <section
             className="results"
             aria-label="查询结果"

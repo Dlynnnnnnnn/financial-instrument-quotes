@@ -1,3 +1,5 @@
+import { stocks } from "./stocks.js";
+
 const dates = [
   "2026-11-23",
   "2026-11-24",
@@ -10,27 +12,12 @@ const dates = [
   "2026-12-03",
 ];
 
-const instruments = {
-  600519: {
-    name: "贵州茅台",
-    exchange: "上海证券交易所",
-    sector: "食品饮料",
-    prices: [
-      1457.2, 1473.6, 1462.7, 1498.4, 1487.9, 1504.1, 1526.0, 1509.2, 1538.6,
-    ],
-  },
-  "000001": {
-    name: "平安银行",
-    exchange: "深圳证券交易所",
-    sector: "银行",
-    prices: [11.6, 11.78, 11.64, 11.92, 11.74, 11.83, 11.68, 11.72, 11.55],
-  },
-  300750: {
-    name: "宁德时代",
-    exchange: "深圳证券交易所",
-    sector: "电力设备",
-    prices: [263.2, 268.5, 266.1, 272.8, 270.12, 274.6, 279.25, 276.15, 281.8],
-  },
+const pricesBySymbol = {
+  600519: [
+    1457.2, 1473.6, 1462.7, 1498.4, 1487.9, 1504.1, 1526.0, 1509.2, 1538.6,
+  ],
+  "000001": [11.6, 11.78, 11.64, 11.92, 11.74, 11.83, 11.68, 11.72, 11.55],
+  300750: [263.2, 268.5, 266.1, 272.8, 270.12, 274.6, 279.25, 276.15, 281.8],
 };
 
 export default function quote(req, res) {
@@ -63,17 +50,15 @@ export default function quote(req, res) {
     });
   }
 
-  const symbol = byName
-    ? Object.keys(instruments).find((code) => instruments[code].name === value)
-    : value;
-  const instrument = instruments[symbol];
+  const instrument = stocks.find((stock) => stock[field] === value);
   if (!instrument) {
     return send(404, {
       message: `模拟数据中未收录 ${value}。可试试下方示例。`,
     });
   }
 
-  const { name, exchange, sector, prices } = instrument;
+  const { symbol, name, exchange, sector } = instrument;
+  const prices = pricesBySymbol[symbol];
   const price = prices.at(-1);
   const previousClose = prices.at(-2);
   return send(200, {
