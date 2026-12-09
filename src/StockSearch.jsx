@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { stocks } from "../api/stocks.js";
 
 function normalize(text) {
   return text
@@ -15,7 +14,7 @@ function matchScore(query, name) {
   return key.includes(query) ? 1 : 0;
 }
 
-function suggest(input, field) {
+function suggest(input, field, stocks) {
   const query = normalize(input);
   if (!query) return [];
 
@@ -33,13 +32,13 @@ function suggest(input, field) {
     .map(({ stock }) => stock);
 }
 
-export default function StockSearch({ lookup, selectedSymbol }) {
+export default function StockSearch({ lookup, selectedSymbol, stocks }) {
   const [field, setField] = useState("name");
   const [input, setInput] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const byName = field === "name";
-  const matches = suggest(input, field);
+  const matches = suggest(input, field, stocks);
   const expanded = showSuggestions && matches.length > 0;
   const activeStock = expanded ? matches[activeIndex] : undefined;
 

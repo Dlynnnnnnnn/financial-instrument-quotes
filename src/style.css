@@ -353,6 +353,33 @@ input:focus-visible {
   font: 12px/1.45 var(--body-font);
   white-space: nowrap;
 }
+.quote-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+}
+.add-stock {
+  border: 1px solid var(--blue);
+  padding: 6px 10px;
+  background: transparent;
+  color: var(--blue);
+  font-size: 12px;
+}
+.add-stock:hover:enabled {
+  background: #e2e6f3;
+}
+.add-stock:disabled {
+  border-color: var(--rule);
+  color: var(--muted);
+  cursor: default;
+}
+.stock-save-message {
+  margin: 10px 0;
+  color: var(--blue);
+  font-size: 12px;
+  line-height: 1.6;
+}
 .price-row {
   display: flex;
   flex-wrap: wrap;

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import StockSearch from "./StockSearch.jsx";
 import AnnouncementSearch from "./AnnouncementSearch.jsx";
+import { stocks } from "../api/stocks.js";
 import "./style.css";
 
 const money = new Intl.NumberFormat("en-US", {
@@ -162,7 +163,7 @@ function Chart({ quote }) {
   );
 }
 
-function Quote({ data }) {
+function Quote({ data, isSaved, onAdd, saveMessage }) {
   const trend = data.change < 0 ? "negative" : data.change > 0 ? "positive" : "flat";
   return (
     <article className={`quote panel ${trend}`}>
@@ -174,10 +175,21 @@ function Quote({ data }) {
           </div>
           <h2>{data.name}</h2>
         </div>
-        <span className="quote-unit">
-          最新价 <span>·</span> CNY
-        </span>
+        <div className="quote-actions">
+          <span className="quote-unit">
+            最新价 <span>·</span> CNY
+          </span>
+          <button
+            type="button"
+            className="add-stock"
+            disabled={isSaved}
+            onClick={() => onAdd(data)}
+          >
+            {isSaved ? "已在常用标的" : "＋ 添加到常用标的"}
+          </button>
+        </div>
       </div>
+      {saveMessage && <p className="stock-save-message" role="status">{saveMessage}</p>}
       <div className="price-row">
         <span className="price">{money.format(data.price)}</span>
         <span className="move">
@@ -204,11 +216,45 @@ function Quote({ data }) {
   );
 }
 
+const savedStocksKey = "financial-instrument-quotes.saved-stocks";
+
+function readSavedStocks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(savedStocksKey) ?? "[]");
+    if (!Array.isArray(saved)) return [];
+    const seen = new Set(stocks.map((stock) => stock.symbol));
+    return saved.filter((stock) => {
+      if (!stock || typeof stock.symbol !== "string" || !/^\d{6}$/.test(stock.symbol) ||
+          typeof stock.name !== "string" || !stock.name.trim() || seen.has(stock.symbol)) return false;
+      seen.add(stock.symbol);
+      return true;
+    }).map(({ symbol, name }) => ({ symbol, name, aliases: [] }));
+  } catch {
+    return [];
+  }
+}
+
 function App() {
   const [state, setState] = useState({ loading: true });
+  const [savedStocks, setSavedStocks] = useState(readSavedStocks);
+  const [saveMessage, setSaveMessage] = useState("");
+  const commonStocks = [...stocks, ...savedStocks];
   const pending = useRef(null);
 
+  function addStock(quote) {
+    if (commonStocks.some((stock) => stock.symbol === quote.symbol)) return;
+    const updated = [...savedStocks, { symbol: quote.symbol, name: quote.name, aliases: [] }];
+    setSavedStocks(updated);
+    try {
+      localStorage.setItem(savedStocksKey, JSON.stringify(updated));
+      setSaveMessage(`已将${quote.name}添加到常用标的。`);
+    } catch {
+      setSaveMessage(`已将${quote.name}添加到本次列表，浏览器存储不可用，刷新后需重新添加。`);
+    }
+  }
+
   async function lookup(query) {
+    setSaveMessage("");
     pending.current?.abort();
     const request = new AbortController();
     pending.current = request;
@@ -252,7 +298,7 @@ function App() {
           <MarketDoodle />
         </div>
         <div className="board">
-          <StockSearch lookup={lookup} selectedSymbol={state.data?.symbol} />
+          <StockSearch lookup={lookup} selectedSymbol={state.data?.symbol} stocks={commonStocks} />
           <section
             className="results"
             aria-label="查询结果"
@@ -260,7 +306,12 @@ function App() {
             aria-busy={!!state.loading}
           >
             {state.data ? (
-              <Quote data={state.data} />
+              <Quote
+                data={state.data}
+                isSaved={commonStocks.some((stock) => stock.symbol === state.data.symbol)}
+                onAdd={addStock}
+                saveMessage={saveMessage}
+              />
             ) : (
               <div className="panel placeholder">
                 <h2>{state.loading ? "正在查询…" : "未能显示行情"}</h2>
