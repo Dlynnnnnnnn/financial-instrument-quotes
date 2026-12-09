@@ -1,6 +1,8 @@
 import express from "express";
 import { fileURLToPath } from "node:url";
 import quote from "../api/quote.js";
+import { createAnnouncementHandler } from "./announcements.js";
+import { createAnnouncementStore } from "./announcement-store.js";
 
 const app = express();
 const production = process.argv.includes("--production");
@@ -9,6 +11,7 @@ const port = production ? Number(process.env.PORT ?? 10000) : 3001;
 
 app.disable("x-powered-by");
 app.all("/api/quote", quote);
+app.all("/api/announcements", createAnnouncementHandler({ store: createAnnouncementStore({ production }) }));
 app.use("/api", (_req, res) => {
   res.status(404).json({ message: "接口不存在。" });
 });

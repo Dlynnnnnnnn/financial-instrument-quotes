@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import StockSearch from "./StockSearch.jsx";
+import AnnouncementSearch from "./AnnouncementSearch.jsx";
 import "./style.css";
 
 const money = new Intl.NumberFormat("en-US", {
@@ -262,9 +263,10 @@ function App() {
             )}
           </section>
         </div>
+        <AnnouncementSearch />
       </main>
       <footer className="container footer">
-        固定模拟数据，仅用于课程演示。
+        行情为固定模拟数据；上市公司公告来自巨潮资讯网。
       </footer>
     </>
   );
