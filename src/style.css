@@ -648,3 +648,10 @@ input:focus-visible {
     min-height: 42px;
   }
 }
+
+.quote-source {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}

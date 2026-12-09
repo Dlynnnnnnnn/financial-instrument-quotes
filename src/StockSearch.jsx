@@ -167,7 +167,7 @@ export default function StockSearch({ lookup, selectedSymbol }) {
           )}
           {byName && showSuggestions && input.trim() && !matches.length && (
             <p className="search-empty" role="status">
-              未找到匹配的模拟股票
+              暂无本地联想结果，可直接提交查询
             </p>
           )}
         </div>
@@ -176,7 +176,7 @@ export default function StockSearch({ lookup, selectedSymbol }) {
         </button>
       </form>
       <div className="examples">
-        <h3>标的索引 <span>{stocks.length} 只</span></h3>
+        <h3>常用标的 <span>{stocks.length} 只</span></h3>
         <div className="stock-index">
           {stocks.map((stock) => (
             <button

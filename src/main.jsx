@@ -8,6 +8,10 @@ const money = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
+const quoteTime = new Intl.DateTimeFormat("zh-CN", {
+  timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+});
 const signed = (value) =>
   `${value > 0 ? "+" : value < 0 ? "−" : ""}${money.format(Math.abs(value))}`;
 
@@ -56,6 +60,11 @@ function MarketDoodle() {
 function Chart({ quote }) {
   const { history, name } = quote;
   const canvas = useRef(null);
+  const dateLabels = [...new Set([
+    history[0].date,
+    history[Math.floor(history.length / 2)].date,
+    history.at(-1).date,
+  ])];
   const values = history.map((point) => point.close);
   const min = Math.min(...values);
   const max = Math.max(...values);
@@ -84,7 +93,7 @@ function Chart({ quote }) {
         .getPropertyValue("--series")
         .trim();
       const points = history.map(({ close }, index) => [
-        margin + (index / (history.length - 1)) * (edge - margin),
+        margin + (index / Math.max(history.length - 1, 1)) * (edge - margin),
         bottom - ((close - floor) / (ceiling - floor)) * plotHeight,
       ]);
 
@@ -130,11 +139,11 @@ function Chart({ quote }) {
   return (
     <figure
       className="chart"
-      aria-label={`${name}最近 ${history.length} 个样本的模拟收盘价走势`}
+      aria-label={`${name}最近 ${history.length} 个交易日的不复权日线走势`}
     >
       <figcaption>
-        <span>收盘价走势</span>
-        <span>最近 {history.length} 个样本</span>
+        <span>日线走势 · 不复权</span>
+        <span>最近 {history.length} 个交易日</span>
       </figcaption>
       <div className="plot" aria-hidden="true">
         <canvas ref={canvas} />
@@ -144,11 +153,7 @@ function Chart({ quote }) {
           ))}
         </ul>
         <div className="chart-dates">
-          {[
-            history[0],
-            history[Math.floor(history.length / 2)],
-            history.at(-1),
-          ].map(({ date }) => (
+          {dateLabels.map((date) => (
             <span key={date}>{date.slice(5).replace("-", "/")}</span>
           ))}
         </div>
@@ -170,7 +175,7 @@ function Quote({ data }) {
           <h2>{data.name}</h2>
         </div>
         <span className="quote-unit">
-          收盘价 <span>·</span> CNY
+          最新价 <span>·</span> CNY
         </span>
       </div>
       <div className="price-row">
@@ -190,10 +195,11 @@ function Quote({ data }) {
           <dd>{data.sector}</dd>
         </div>
         <div>
-          <dt>样本日期</dt>
-          <dd>{data.asOf}</dd>
+          <dt>行情时间 · 北京时间</dt>
+          <dd><time dateTime={data.quotedAt}>{quoteTime.format(new Date(data.quotedAt))}</time></dd>
         </div>
       </dl>
+      <p className="quote-source">来源：{data.sourceName} · 查询时更新，服务端缓存 30 秒。日线当日数据随行情更新，可能存在延迟。</p>
     </article>
   );
 }
@@ -233,15 +239,15 @@ function App() {
       <header className="header">
         <div className="container header-inner">
           <span className="brand">金融标的行情查询系统</span>
-          <span className="header-status">模拟行情</span>
+          <span className="header-status">真实行情</span>
         </div>
       </header>
       <main className="container main">
         <div className="intro">
           <div>
-            <div className="eyebrow intro-market">沪深 A 股 · 人民币</div>
+            <div className="eyebrow intro-market">沪深北 A 股 · 人民币</div>
             <h1>股票行情查询</h1>
-            <p>输入中文、英文、拼音或股票代码，查看收盘价与走势。</p>
+            <p>输入中文、英文、拼音或股票代码，查看最新报价与日线走势。</p>
           </div>
           <MarketDoodle />
         </div>
@@ -266,7 +272,7 @@ function App() {
         <AnnouncementSearch />
       </main>
       <footer className="container footer">
-        行情为固定模拟数据；上市公司公告来自巨潮资讯网。
+        行情来源：腾讯财经 · 公告来源：巨潮资讯网。
       </footer>
     </>
   );
