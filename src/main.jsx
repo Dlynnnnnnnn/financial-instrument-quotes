@@ -163,7 +163,7 @@ function Chart({ quote }) {
   );
 }
 
-function Quote({ data, isSaved, onAdd, saveMessage }) {
+function Quote({ data, isSaved, onToggle, saveMessage }) {
   const trend = data.change < 0 ? "negative" : data.change > 0 ? "positive" : "flat";
   return (
     <article className={`quote panel ${trend}`}>
@@ -182,10 +182,10 @@ function Quote({ data, isSaved, onAdd, saveMessage }) {
           <button
             type="button"
             className="add-stock"
-            disabled={isSaved}
-            onClick={() => onAdd(data)}
+            aria-pressed={isSaved}
+            onClick={() => onToggle(data)}
           >
-            {isSaved ? "已在常用标的" : "＋ 添加到常用标的"}
+            {isSaved ? "－ 取消常用标的" : "＋ 添加到常用标的"}
           </button>
         </div>
       </div>
@@ -220,36 +220,45 @@ const savedStocksKey = "financial-instrument-quotes.saved-stocks";
 
 function readSavedStocks() {
   try {
-    const saved = JSON.parse(localStorage.getItem(savedStocksKey) ?? "[]");
-    if (!Array.isArray(saved)) return [];
-    const seen = new Set(stocks.map((stock) => stock.symbol));
-    return saved.filter((stock) => {
+    const saved = JSON.parse(localStorage.getItem(savedStocksKey) ?? "null");
+    if (saved === null) return stocks;
+    // Earlier versions stored only user additions. The new format stores the full list.
+    const entries = Array.isArray(saved) ? [...stocks, ...saved] : saved.stocks;
+    if (!Array.isArray(entries)) return stocks;
+    const seen = new Set();
+    return entries.filter((stock) => {
       if (!stock || typeof stock.symbol !== "string" || !/^\d{6}$/.test(stock.symbol) ||
           typeof stock.name !== "string" || !stock.name.trim() || seen.has(stock.symbol)) return false;
       seen.add(stock.symbol);
       return true;
     }).map(({ symbol, name }) => ({ symbol, name, aliases: [] }));
   } catch {
-    return [];
+    return stocks;
   }
 }
 
 function App() {
   const [state, setState] = useState({ loading: true });
-  const [savedStocks, setSavedStocks] = useState(readSavedStocks);
+  const [commonStocks, setCommonStocks] = useState(readSavedStocks);
   const [saveMessage, setSaveMessage] = useState("");
-  const commonStocks = [...stocks, ...savedStocks];
+  const searchStocks = [...stocks, ...commonStocks.filter((saved) =>
+    !stocks.some((stock) => stock.symbol === saved.symbol))];
   const pending = useRef(null);
 
-  function addStock(quote) {
-    if (commonStocks.some((stock) => stock.symbol === quote.symbol)) return;
-    const updated = [...savedStocks, { symbol: quote.symbol, name: quote.name, aliases: [] }];
-    setSavedStocks(updated);
+  function toggleStock(quote) {
+    const isSaved = commonStocks.some((stock) => stock.symbol === quote.symbol);
+    const updated = isSaved
+      ? commonStocks.filter((stock) => stock.symbol !== quote.symbol)
+      : [...commonStocks, { symbol: quote.symbol, name: quote.name, aliases: [] }];
+    const message = isSaved
+      ? `已将${quote.name}移出常用标的。`
+      : `已将${quote.name}添加到常用标的。`;
+    setCommonStocks(updated);
     try {
-      localStorage.setItem(savedStocksKey, JSON.stringify(updated));
-      setSaveMessage(`已将${quote.name}添加到常用标的。`);
+      localStorage.setItem(savedStocksKey, JSON.stringify({ version: 2, stocks: updated }));
+      setSaveMessage(message);
     } catch {
-      setSaveMessage(`已将${quote.name}添加到本次列表，浏览器存储不可用，刷新后需重新添加。`);
+      setSaveMessage(`${message}浏览器存储不可用，本次更改仅在当前页面生效。`);
     }
   }
 
@@ -298,7 +307,12 @@ function App() {
           <MarketDoodle />
         </div>
         <div className="board">
-          <StockSearch lookup={lookup} selectedSymbol={state.data?.symbol} stocks={commonStocks} />
+          <StockSearch
+            lookup={lookup}
+            selectedSymbol={state.data?.symbol}
+            stocks={searchStocks}
+            commonStocks={commonStocks}
+          />
           <section
             className="results"
             aria-label="查询结果"
@@ -309,7 +323,7 @@ function App() {
               <Quote
                 data={state.data}
                 isSaved={commonStocks.some((stock) => stock.symbol === state.data.symbol)}
-                onAdd={addStock}
+                onToggle={toggleStock}
                 saveMessage={saveMessage}
               />
             ) : (

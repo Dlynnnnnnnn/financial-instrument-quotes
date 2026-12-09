@@ -32,7 +32,7 @@ function suggest(input, field, stocks) {
     .map(({ stock }) => stock);
 }
 
-export default function StockSearch({ lookup, selectedSymbol, stocks }) {
+export default function StockSearch({ lookup, selectedSymbol, stocks, commonStocks }) {
   const [field, setField] = useState("name");
   const [input, setInput] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -175,9 +175,9 @@ export default function StockSearch({ lookup, selectedSymbol, stocks }) {
         </button>
       </form>
       <div className="examples">
-        <h3>常用标的 <span>{stocks.length} 只</span></h3>
+        <h3>常用标的 <span>{commonStocks.length} 只</span></h3>
         <div className="stock-index">
-          {stocks.map((stock) => (
+          {commonStocks.map((stock) => (
             <button
               type="button"
               key={stock.symbol}

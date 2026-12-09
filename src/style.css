@@ -366,13 +366,8 @@ input:focus-visible {
   color: var(--blue);
   font-size: 12px;
 }
-.add-stock:hover:enabled {
+.add-stock:hover {
   background: #e2e6f3;
-}
-.add-stock:disabled {
-  border-color: var(--rule);
-  color: var(--muted);
-  cursor: default;
 }
 .stock-save-message {
   margin: 10px 0;
