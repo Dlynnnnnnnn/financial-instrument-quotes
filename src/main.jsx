@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import StockSearch from "./StockSearch.jsx";
 import AnnouncementSearch from "./AnnouncementSearch.jsx";
 import AnnouncementDetail from "./AnnouncementDetail.jsx";
+import Hotspots from "./Hotspots.jsx";
 import { stocks } from "../api/stocks.js";
 import "./style.css";
 
@@ -314,12 +315,15 @@ function Home() {
             aria-busy={!!state.loading}
           >
             {state.data ? (
-              <Quote
-                data={state.data}
-                isSaved={commonStocks.some((stock) => stock.symbol === state.data.symbol)}
-                onToggle={toggleStock}
-                saveMessage={saveMessage}
-              />
+              <>
+                <Quote
+                  data={state.data}
+                  isSaved={commonStocks.some((stock) => stock.symbol === state.data.symbol)}
+                  onToggle={toggleStock}
+                  saveMessage={saveMessage}
+                />
+                <Hotspots quote={state.data} />
+              </>
             ) : (
               <div className="panel placeholder">
                 <h2>{state.loading ? "正在查询…" : "未能显示行情"}</h2>

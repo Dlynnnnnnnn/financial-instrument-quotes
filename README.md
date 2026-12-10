@@ -5,7 +5,8 @@
 ## 功能范围
 
 - **真实行情**：通过腾讯财经公开行情接口获取最新价格、昨收、涨跌额、涨跌幅及最近最多 30 个交易日的不复权日线。支持沪深北 A 股代码，常用标的支持英文和拼音别名，其他中文公司名通过巨潮解析。联想列表提供本地常用标的。页面展示源端行情时间（北京时间），查询时更新，服务端缓存 30 秒。同股票并发请求合并，上游失败返回可重试错误。
-- **真实场外信息**：数据源为[巨潮资讯网](https://www.cninfo.com.cn/)的上市公司公告接口和公告 PDF。
+- **真实场外信息**：数据源为[巨潮资讯网](https://www.cninfo.com.cn/)的上市公司公告接口和公告 PDF；实时新闻热点由服务端通过 Tavily Search API 检索。
+- **实时新闻热点**：选中股票后自动搜索最近一周的关联财经报道，展示标题、摘要、媒体域名、发布时间和查询时间；提供手动刷新，服务器缓存 60 秒。API 密钥只从服务端环境变量 `TAVILY_API_KEY` 读取。
 - **两种检索方式**：
   - 股票代码／公司名称：先解析公司，再按公司查询公告；
   - 公告标题关键词：只在巨潮公告标题字段中检索，不宣称对 PDF 正文做全文检索。
@@ -23,7 +24,7 @@ npm ci
 npm run dev
 ```
 
-浏览器打开 `http://127.0.0.1:5173`。Vite 会把 `/api/quote` 和 `/api/announcements` 转发到 `http://127.0.0.1:3001`。
+浏览器打开 `http://127.0.0.1:5173`。Vite 会把 `/api/quote`、`/api/announcements` 和 `/api/hotspots` 转发到 `http://127.0.0.1:3001`。实时热点还需要设置 `TAVILY_API_KEY`；未设置时行情和公告功能不受影响，热点区域会提示配置方法。
 
 开发模式默认使用项目目录下的 `.announcement-db`（PGlite），不需要另装数据库。它只用于本地验证，不应作为 Render 生产数据盘。
 
@@ -62,6 +63,15 @@ GET /api/announcements?id=announcementId
 
 返回结果中的 `parseStatus` 可能为 `ready`、`pending`、`no_text`、`too_large` 或 `unavailable`。`ready` 才代表成功抽取了 PDF 文本；所有结果都提供巨潮原公告 URL。
 
+## 实时热点接口
+
+```text
+GET /api/hotspots?symbol=002594&name=比亚迪
+GET /api/hotspots?symbol=002594&name=比亚迪&refresh=1
+```
+
+热点只在服务端访问 Tavily，不会把 API Key 返回给浏览器。设置 `TAVILY_API_KEY` 后即可使用；每只股票结果缓存 60 秒，`refresh=1` 会立即重新搜索。来源标题链接直接指向原报道。
+
 ## 生产环境与 Render
 
 Render 的 Web Service 文件系统不适合保存生产数据库，因此必须单独准备一个托管 PostgreSQL（推荐 Render PostgreSQL、Neon 或 Supabase），再把连接串作为服务环境变量 `DATABASE_URL`。如果生产进程没有 `DATABASE_URL`，行情页面仍可启动，但公告接口会明确返回 HTTP 503，而不会把数据写到临时磁盘。
@@ -77,7 +87,8 @@ Render 的 Web Service 文件系统不适合保存生产数据库，因此必须
 1. 将代码推送到 GitHub，并在 Render 选择该仓库；
 2. 创建 PostgreSQL 数据库，复制 Internal Database URL；
 3. 在 Web Service 的 Environment 中新增 `DATABASE_URL`，保存并重新部署；
-4. 访问 Render 分配的 HTTPS 地址，先查询 `002594`，再查询标题关键词，例如 `股份回购`。
+4. 在 Web Service 环境变量中新增 `TAVILY_API_KEY`（从 Tavily 控制台创建 API Key）；
+5. 保存并部署后，访问 Render 分配的 HTTPS 地址，查询股票即可查看热点报道。
 
 不要把真实 `DATABASE_URL` 写入 Git、README、前端代码或截图。连接串可能包含数据库密码。
 
