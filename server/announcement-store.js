@@ -15,6 +15,7 @@ const schema = `
     fetched_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (source, source_id)
   );
+  ALTER TABLE announcements ADD COLUMN IF NOT EXISTS cleaning_version integer NOT NULL DEFAULT 1;
   CREATE INDEX IF NOT EXISTS announcements_by_symbol ON announcements (symbol, published_at DESC);
   CREATE INDEX IF NOT EXISTS announcements_by_date ON announcements (published_at DESC);
   CREATE TABLE IF NOT EXISTS announcement_fetches (
@@ -85,16 +86,27 @@ export function createAnnouncementStore({ production }) {
           body_text = CASE WHEN announcements.source_url = EXCLUDED.source_url THEN announcements.body_text END,
           excerpt = CASE WHEN announcements.source_url = EXCLUDED.source_url THEN announcements.excerpt END,
           parse_status = CASE WHEN announcements.source_url = EXCLUDED.source_url THEN announcements.parse_status ELSE 'pending' END,
+          cleaning_version = CASE WHEN announcements.source_url = EXCLUDED.source_url THEN announcements.cleaning_version ELSE 1 END,
           source_url = EXCLUDED.source_url
-        RETURNING parse_status
+        RETURNING parse_status AS "parseStatus", cleaning_version AS "cleaningVersion"
       `, [item.id, item.symbol, item.company, item.title, item.publishedAt, item.url]);
-      return row.parse_status;
+      return row;
     },
-    async saveText({ id, url }, { status, body = null, excerpt = null }) {
+    async saveText({ id, url }, { status, body = null, excerpt = null }, version) {
       await query(`
-        UPDATE announcements SET parse_status = $1, body_text = $2, excerpt = $3
-        WHERE source = 'cninfo' AND source_id = $4 AND source_url = $5 AND parse_status <> 'ready'
-      `, [status, body, excerpt, id, url]);
+        UPDATE announcements SET parse_status = $1, body_text = $2, excerpt = $3, cleaning_version = $6
+        WHERE source = 'cninfo' AND source_id = $4 AND source_url = $5
+          AND (parse_status <> 'ready' OR ($1 = 'ready' AND cleaning_version < $6))
+      `, [status, body, excerpt, id, url, version]);
+    },
+    async getById(id) {
+      const [row] = await query(`
+        SELECT source_id AS id, symbol, company, title, published_at AS "publishedAt",
+          source_url AS url, body_text AS "bodyText", excerpt, parse_status AS "parseStatus",
+          fetched_at AS "fetchedAt", cleaning_version AS "cleaningVersion"
+        FROM announcements WHERE source = 'cninfo' AND source_id = $1
+      `, [id]);
+      return row ?? null;
     },
     async list({ symbol, keyword, from, to, page }) {
       const pageSize = 10;

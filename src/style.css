@@ -588,6 +588,17 @@ input:focus-visible {
   margin: 6px 0;
   font: 700 17px/1.4 var(--body-font);
 }
+.announcement h3 .announcement-title {
+  color: var(--ink);
+  font-size: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.announcement h3 .announcement-title:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
 .announcement-excerpt {
   margin: 5px 0 8px;
   color: #46463f;
@@ -613,6 +624,56 @@ input:focus-visible {
 .news-note { margin: 9px 0 0; font-size: 11px; }
 .news-alert { margin: 0 0 10px; color: #8e342d; }
 .news-empty { margin: 0; padding: 12px 2px; }
+.announcement-detail {
+  width: min(100%, 760px);
+  margin: 25px auto 0;
+  border-top: 1px solid var(--rule);
+}
+.news-back {
+  display: inline-block;
+  margin: 12px 0 15px;
+  color: var(--blue);
+  font-size: 13px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.detail-meta {
+  padding-top: 8px;
+}
+.announcement-detail .detail-title {
+  margin: 9px 0 12px;
+  font-size: clamp(24px, 4vw, 36px);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.detail-source-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 9px 0;
+  border-block: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 12px;
+}
+.detail-source-row a {
+  color: var(--blue);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.announcement-body {
+  padding: 17px;
+  border: 1px solid var(--rule);
+  background: #f5f4efab;
+  color: var(--ink);
+  font: 15px/1.9 "PingFang SC", "Microsoft YaHei", sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.detail-body-title {
+  font-size: 17px;
+  margin: 18px 0 9px;
+}
 
 @media (max-width: 780px) {
   .container {

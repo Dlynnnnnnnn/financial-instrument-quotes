@@ -10,6 +10,7 @@
   - 股票代码／公司名称：先解析公司，再按公司查询公告；
   - 公告标题关键词：只在巨潮公告标题字段中检索，不宣称对 PDF 正文做全文检索。
 - **文本处理**：服务端下载 PDF，使用 `pdfjs-dist` 提取文字，去除控制字符、重复空白和多余换行，保存前 160 个字符摘要。
+- **正文清洗与详情**：提取 PDF 文本后清理控制／零宽字符和字体映射残码，移除页码及跨页重复边缘文字，整理空白、中文断行与段落；点击公告标题可打开完整清洗正文详情，并直达巨潮原公告。清洗版本升级时，旧正文在列表刷新或打开详情时重新提取。
 - **去重与持久化**：以 `source + source_id` 做唯一键；重复查询走 30 分钟成功缓存，并使用 UPSERT 更新公告元数据。
 - **安全边界**：单次最多解析 5 份 PDF；单份最多 12 MB、120 页；扫描版或过大的附件保留原文链接并标记为不可解析。
 
@@ -48,6 +49,7 @@ GET /api/quote?name=Moutai
 ```text
 GET /api/announcements?mode=company&query=002594&from=2026-12-01&to=2026-12-09
 GET /api/announcements?mode=keyword&query=股份回购&from=2026-12-01&to=2026-12-09
+GET /api/announcements?id=announcementId
 ```
 
 参数说明：
@@ -56,6 +58,7 @@ GET /api/announcements?mode=keyword&query=股份回购&from=2026-12-01&to=2026-1
 - `query`：六位股票代码／公司名称，或公告标题关键词，最长 80 个字符；
 - `from`、`to`：`YYYY-MM-DD` 日期，范围最多 90 天；
 - `page`：从 1 开始，页面大小 10。
+- `id`：读取已归档公告详情及完整清洗后正文；详情页也提供巨潮原文链接。
 
 返回结果中的 `parseStatus` 可能为 `ready`、`pending`、`no_text`、`too_large` 或 `unavailable`。`ready` 才代表成功抽取了 PDF 文本；所有结果都提供巨潮原公告 URL。
 

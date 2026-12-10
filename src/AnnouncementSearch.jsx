@@ -46,7 +46,7 @@ export default function AnnouncementSearch() {
   }
 
   return (
-    <section className="news-desk panel" aria-labelledby="news-title">
+    <section id="announcements" className="news-desk panel" aria-labelledby="news-title">
       <div className="news-heading">
         <div>
           <div className="eyebrow news-kicker">场外信息 · 巨潮资讯网</div>
@@ -83,10 +83,10 @@ export default function AnnouncementSearch() {
           </div>
           {state.data.items.map((item) => <article className="announcement" key={item.id}>
             <div className="announcement-meta"><span>{item.company} · {item.symbol}</span><time dateTime={item.publishedAt}>{timestamp.format(new Date(item.publishedAt))}</time></div>
-            <h3>{item.title}</h3>
+            <h3><a className="announcement-title" href={`#announcement/${encodeURIComponent(item.id)}`}>{item.title}</a></h3>
             {item.excerpt
               ? <p className="announcement-excerpt">{item.excerpt}</p>
-              : <p className="announcement-excerpt muted">{item.parseStatus === "pending" ? "公告元数据已保存，正文待提取。" : "暂未能提取文本，仍可查看原公告 PDF。"}</p>}
+              : <p className="announcement-excerpt muted">{item.parseStatus === "pending" ? "正文待提取，可打开详情查看。" : "暂未能提取文本，仍可查看原公告 PDF。"}</p>}
             <a href={item.url} target="_blank" rel="noreferrer">查看巨潮原公告 <span aria-hidden="true">↗</span></a>
           </article>)}
           <div className="news-pagination">

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import StockSearch from "./StockSearch.jsx";
 import AnnouncementSearch from "./AnnouncementSearch.jsx";
+import AnnouncementDetail from "./AnnouncementDetail.jsx";
 import { stocks } from "../api/stocks.js";
 import "./style.css";
 
@@ -237,7 +238,7 @@ function readSavedStocks() {
   }
 }
 
-function App() {
+function Home() {
   const [state, setState] = useState({ loading: true });
   const [commonStocks, setCommonStocks] = useState(readSavedStocks);
   const [saveMessage, setSaveMessage] = useState("");
@@ -290,13 +291,6 @@ function App() {
   }, []);
 
   return (
-    <>
-      <header className="header">
-        <div className="container header-inner">
-          <span className="brand">金融标的行情查询系统</span>
-          <span className="header-status">真实行情</span>
-        </div>
-      </header>
       <main className="container main">
         <div className="intro">
           <div>
@@ -336,6 +330,33 @@ function App() {
         </div>
         <AnnouncementSearch />
       </main>
+  );
+}
+
+function App() {
+  const [hash, setHash] = useState(() => location.hash);
+  const id = hash.match(/^#announcement\/(\d{1,40})$/)?.[1];
+  useEffect(() => {
+    function update() {
+      setHash(location.hash);
+    }
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
+  useEffect(() => {
+    if (id) window.scrollTo(0, 0);
+    else if (hash === "#announcements") document.getElementById("announcements")?.scrollIntoView();
+  }, [hash, id]);
+  return (
+    <>
+      <header className="header">
+        <div className="container header-inner">
+          <span className="brand">金融标的行情查询系统</span>
+          <span className="header-status">{id ? "真实公告" : "真实行情"}</span>
+        </div>
+      </header>
+      <div hidden={!!id}><Home /></div>
+      {id && <AnnouncementDetail key={id} id={id} />}
       <footer className="container footer">
         行情来源：腾讯财经 · 公告来源：巨潮资讯网。
       </footer>

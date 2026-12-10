@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createAnnouncementHandler } from "./announcements.js";
+import { cleanAnnouncementPages } from "./cninfo.js";
 
 function request(url, method = "GET") {
   return { method, url, originalUrl: url };
@@ -37,14 +38,16 @@ function memoryStore() {
     },
     async saveMetadata(item) {
       const existing = rows.find((row) => row.id === item.id);
-      if (existing) return existing.parseStatus;
-      rows.push({ ...item, excerpt: null, parseStatus: "pending" });
-      return "pending";
+      if (existing) return { parseStatus: existing.parseStatus, cleaningVersion: existing.cleaningVersion ?? 0 };
+      rows.push({ ...item, excerpt: null, parseStatus: "pending", cleaningVersion: 1 });
+      return { parseStatus: "pending", cleaningVersion: 0 };
     },
-    async saveText(item, parsed) {
+    async saveText(item, parsed, cleaningVersion) {
       const row = rows.find((candidate) => candidate.id === item.id);
-      Object.assign(row, { excerpt: parsed.excerpt ?? null, parseStatus: parsed.status });
+      if (row.parseStatus === "ready" && parsed.status !== "ready") return;
+      Object.assign(row, { bodyText: parsed.body ?? null, excerpt: parsed.excerpt ?? null, parseStatus: parsed.status, cleaningVersion });
     },
+    async getById(id) { return rows.find((row) => row.id === id) ?? null; },
     async list() {
       return { items: rows, hasMore: false };
     },
@@ -76,7 +79,7 @@ test("queries CNINFO announcements, extracts text and returns saved rows", async
       async extractAnnouncement(url) {
         calls.extract += 1;
         assert.match(url, /1001\.PDF$/);
-        return { status: "ready", excerpt: "证券代码：600519 公告正文" };
+        return { status: "ready", body: "证券代码：600519\n公告正文", excerpt: "证券代码：600519 公告正文" };
       },
     },
   });
@@ -89,6 +92,19 @@ test("queries CNINFO announcements, extracts text and returns saved rows", async
   assert.equal(res.body.items[0].excerpt, "证券代码：600519 公告正文");
   assert.equal(res.body.items[0].parseStatus, "ready");
   assert.deepEqual(calls, { companies: 1, search: 1, extract: 1 });
+
+  const detail = response();
+  await handler(request("/api/announcements?id=1001"), detail);
+  assert.equal(detail.statusCode, 200);
+  assert.equal(detail.body.bodyText, "证券代码：600519\n公告正文");
+
+  const missing = response();
+  await handler(request("/api/announcements?id=9999"), missing);
+  assert.equal(missing.statusCode, 404);
+
+  const invalid = response();
+  await handler(request("/api/announcements?id=bad"), invalid);
+  assert.equal(invalid.statusCode, 400);
 
   const cached = response();
   await handler(request("/api/announcements?mode=company&query=600519&from=2026-12-01&to=2026-12-09"), cached);
@@ -120,4 +136,37 @@ test("reports a missing production database explicitly", async () => {
   await handler(request("/api/announcements?mode=keyword&query=回购&from=2026-12-01&to=2026-12-09"), res);
   assert.equal(res.statusCode, 503);
   assert.match(res.body.message, /DATABASE_URL/);
+});
+
+test("cleans PDF text while preserving paragraphs and removes repeated page edges", () => {
+  const cleaned = cleanAnnouncementPages([
+    "证券股份有限公司\n第一章 公司概况\n公司　名称：甲​公司。\n第 1 页",
+    "证券股份有限公司\n公司名称：甲公司。\n第 2 页",
+  ]);
+  assert.equal(cleaned, "证券股份有限公司\n第一章 公司概况\n公司 名称：甲公司。\n\n公司名称：甲公司。");
+  const repeated = cleanAnnouncementPages([
+    "某某股份有限公司\nv第 1 頁 共 3 頁 1.2.1\n第一章 公司概况\n这是第一段公告正文内容。\n第 1 页",
+    "某某股份有限公司\nv第 2 頁 共 3 頁 1.2.1\n这是第二段公告正文内容。\n第 2 页",
+    "某某股份有限公司\nv第 3 頁 共 3 頁 1.2.1\nFF301 FF301 正文中的映射乱码被移除。\n第 3 页",
+  ]);
+  assert.equal(repeated, "某某股份有限公司\n第一章 公司概况\n这是第一段公告正文内容。\n\n这是第二段公告正文内容。\n\n正文中的映射乱码被移除。");
+});
+
+test("upgrades previously archived text when opening its detail", async () => {
+  const store = memoryStore();
+  store.rows.push({ id: "1001", url: "https://static.cninfo.com.cn/finalpage/1001.PDF",
+    bodyText: "旧正文", parseStatus: "ready", cleaningVersion: 1 });
+  let attempts = 0;
+  const handler = createAnnouncementHandler({ store, source: {
+    async extractAnnouncement() {
+      attempts += 1;
+      return attempts === 1 ? { status: "no_text" } : { status: "ready", body: "新正文" };
+    },
+  } });
+  for (const expected of ["旧正文", "新正文", "新正文"]) {
+    const res = response();
+    await handler(request("/api/announcements?id=1001"), res);
+    assert.equal(res.body.bodyText, expected);
+  }
+  assert.equal(attempts, 2);
 });

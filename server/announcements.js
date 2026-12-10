@@ -1,4 +1,4 @@
-import { findCompanies, searchAnnouncements, extractAnnouncement } from "./cninfo.js";
+import { cleaningVersion, findCompanies, searchAnnouncements, extractAnnouncement } from "./cninfo.js";
 import { stocks } from "../api/stocks.js";
 
 const maxDays = 90;
@@ -58,6 +58,25 @@ async function resolveCompany(query, findCompany = findCompanies) {
 }
 
 export function createAnnouncementHandler({ store, source = { findCompanies, searchAnnouncements, extractAnnouncement }, clock = () => new Date() }) {
+  const parsing = new Map();
+  async function parse(item) {
+    const key = `${item.id}:${item.url}`;
+    if (!parsing.has(key)) {
+      const task = (async () => {
+        let parsed;
+        try {
+          parsed = await source.extractAnnouncement(item.url);
+        } catch (error) {
+          parsed = { status: "unavailable" };
+          console.warn("Announcement PDF extraction failed:", error.message);
+        }
+        await store.saveText(item, parsed, cleaningVersion);
+      })().finally(() => parsing.delete(key));
+      parsing.set(key, task);
+    }
+    await parsing.get(key);
+  }
+
   return async function announcements(req, res) {
     const send = (status, value) => res.status(status).json(value);
     if (req.method !== "GET") {
@@ -69,6 +88,19 @@ export function createAnnouncementHandler({ store, source = { findCompanies, sea
     }
     try {
       const params = new URL(req.originalUrl ?? req.url, "http://localhost").searchParams;
+      if (params.has("id")) {
+        const ids = params.getAll("id");
+        if (ids.length !== 1 || !/^\d{1,40}$/.test(ids[0])) {
+          return send(400, { message: "公告编号无效。" });
+        }
+        let item = await store.getById(ids[0]);
+        if (item && (item.parseStatus === "pending" ||
+            (item.parseStatus === "ready" && item.cleaningVersion < cleaningVersion))) {
+          await parse(item);
+          item = await store.getById(ids[0]);
+        }
+        return item ? send(200, item) : send(404, { message: "未找到该公告。" });
+      }
       const mode = resolveMode(params.get("mode"), (params.get("query") ?? "").trim());
       if (params.getAll("mode").length !== 1 || params.getAll("query").length !== 1) {
         return send(400, { message: "请提供唯一的查询方式和查询内容。" });
@@ -100,16 +132,12 @@ export function createAnnouncementHandler({ store, source = { findCompanies, sea
               const items = await source.searchAnnouncements({ company: companies, keyword, from: fromText, to: toText });
               let parsed = 0;
               for (const item of items) {
-                const status = await store.saveMetadata(item);
-                if (parsed >= maxPdfPerRequest || status === "ready") continue;
+                const saved = await store.saveMetadata(item);
+                const status = typeof saved === "string" ? saved : saved.parseStatus;
+                const version = typeof saved === "string" ? 0 : saved.cleaningVersion;
+                if (parsed >= maxPdfPerRequest || (status === "ready" && version >= cleaningVersion)) continue;
                 parsed += 1;
-                try {
-                  const text = await source.extractAnnouncement(item.url);
-                  await store.saveText(item, text);
-                } catch (error) {
-                  await store.saveText(item, { status: "unavailable" });
-                  console.warn("Announcement PDF extraction failed:", error.message);
-                }
+                await parse(item);
               }
               await store.saveFetch(cacheKey, { symbol, keyword }, items.length);
             } catch (error) {
