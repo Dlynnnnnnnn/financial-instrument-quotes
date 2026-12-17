@@ -80,7 +80,7 @@ export function createChartOptions(payload, { ma = true, macd = true, markers = 
           `开 ${format(bar.open)}　收 ${format(bar.close)}`,
           `高 ${format(bar.high)}　低 ${format(bar.low)}`,
           `成交量 ${format(bar.volume, 0)} 手`,
-          `成交额 ${format(bar.amount / 1e4)} 万元`,
+          `成交额 ${format(bar.amount == null ? null : bar.amount / 1e4)} 万元`,
           ...(ma ? [`MA5 ${format(bar.ma5)} / MA10 ${format(bar.ma10)} / MA20 ${format(bar.ma20)}`] : []),
           ...(macd ? [`DIF ${format(bar.macd.dif, 3)} / DEA ${format(bar.macd.dea, 3)}`, `MACD ${format(bar.macd.histogram, 3)}`] : []),
           `相对此前20根均量 ${format(bar.volumeRatio)} 倍`,

@@ -4,6 +4,7 @@ import { calculateFeatures, calculateMacd, movingAverage, referenceLimitRate } f
 import { fetchKlines, parseKlines } from "./kline-source.js";
 import { createKlineHandler } from "./klines.js";
 import { createChartOptions } from "../src/market-chart-options.js";
+import { createResilientKlineSource, fetchTencentKlines, parseTencentKlines } from "./tencent-kline-source.js";
 
 function payload(rows = ["2026-12-16,10.00,11.00,11.00,9.50,120,120000.00", "2026-12-17,11.00,11.50,12.00,10.50,300,345000.00"]) {
   return { rc: 0, data: { code: "600519", name: "贵州茅台", dktotal: 5000, klines: rows } };
@@ -206,4 +207,53 @@ test("chart options use standard OHLC order, linked grids, indicator switches an
   const compact = createChartOptions(source, { ma: false, macd: false, markers: false });
   assert.equal(compact.grid.length, 2);
   assert.equal(compact.series.length, 2);
+});
+
+test("Tencent fallback validates OHLC, minute timestamps and explicit missing amount", async () => {
+  const data = { code: 0, data: { sh600519: { qt: { sh600519: ["1", "贵州茅台", "600519"] },
+    qfqday: [["2026-12-17", "10", "11", "12", "9", "123"]],
+    m5: [["202612170935", "10", "11", "12", "9", "123", {}]] } } };
+  const daily = parseTencentKlines(data, "600519");
+  assert.equal(daily.source, "tencent");
+  assert.equal(daily.bars[0].amount, null);
+  assert.equal(daily.bars[0].volume, 123);
+  assert.equal(daily.totalTradingDays, null);
+  assert.equal(parseTencentKlines(data, "600519", "5m").bars[0].date, "2026-12-17 09:35");
+  assert.throws(() => parseTencentKlines(data, "000001"));
+  assert.throws(() => parseTencentKlines(data, "600519", "daily", "none"));
+  const requested = [];
+  await fetchTencentKlines("600519", { interval: "5m", fetchImpl: async (url) => {
+    requested.push(url); return { ok: true, json: async () => data };
+  } });
+  assert.equal(requested[0].hostname, "ifzq.gtimg.cn");
+  assert.equal(requested[0].searchParams.get("param"), "sh600519,m5,,600");
+  const enriched = { ...daily, bars: calculateFeatures(daily.bars) };
+  assert.match(createChartOptions(enriched).tooltip.formatter([{ dataIndex: 0 }]), /成交额 — 万元/);
+});
+
+test("source fails over to real Tencent data, backs off primary and later retries", async () => {
+  let now = 1000, primaryCalls = 0, fallbackCalls = 0;
+  const source = createResilientKlineSource({ clock: () => now,
+    primary: async () => { primaryCalls++; if (now < 61000) throw new Error("blocked"); return series(); },
+    fallback: async () => { fallbackCalls++; return { ...series(), source: "tencent" }; },
+  });
+  assert.equal((await source("600519", {})).source, "tencent");
+  assert.match((await source("600519", {})).sourceWarning, /腾讯/);
+  assert.equal(primaryCalls, 1);
+  assert.equal(fallbackCalls, 2);
+  now = 61000;
+  assert.equal((await source("600519", {})).source, "eastmoney");
+  assert.equal(primaryCalls, 2);
+});
+
+test("Tencent daily fallback skips unavailable raw-reference fetch", async () => {
+  let calls = 0;
+  const handler = createKlineHandler({ fetchSeries: async () => {
+    calls++; return { ...series(), source: "tencent", totalTradingDays: null, sourceWarning: "备用真实数据" };
+  } });
+  const result = await query(handler);
+  assert.equal(result.statusCode, 200);
+  assert.equal(calls, 1);
+  assert.equal(result.body.warning, "备用真实数据");
+  assert.ok(result.body.bars.every((bar) => !bar.markers.some((marker) => marker.type.startsWith("limit"))));
 });

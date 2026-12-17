@@ -259,7 +259,7 @@ function App() {
       <div hidden={!!id}><Home /></div>
       {id && <AnnouncementDetail key={id} id={id} />}
       <footer className="container footer">
-        报价来源：腾讯财经 · K线来源：东方财富 · 公告来源：巨潮资讯网。
+        报价来源：腾讯财经 · K线来源：东方财富／腾讯财经 · 公告来源：巨潮资讯网。
       </footer>
     </>
   );

@@ -8,7 +8,7 @@ function validDate(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-export function parseKlines(payload, symbol, interval = "daily", adjustment = "qfq") {
+export function parseKlines(payload, symbol, interval = "daily", adjustment = "qfq", { allowMissingAmount = false } = {}) {
   const data = payload?.data;
   if (payload?.rc !== 0 || data?.code !== symbol || typeof data.name !== "string" || !data.name.trim() ||
       !Array.isArray(data.klines) || !data.klines.length) throw invalid();
@@ -20,7 +20,9 @@ export function parseKlines(payload, symbol, interval = "daily", adjustment = "q
     if (!validDate(date.slice(0, 10)) || (interval === "daily" ? date.length !== 10 :
       !/^\d{4}-\d{2}-\d{2} ([01]\d|2[0-3]):[0-5]\d$/.test(date))) throw invalid();
     const values = fields.slice(1, 7).map((field) => field.trim() === "" ? NaN : Number(field));
-    if (values.length !== 6 || !values.every(Number.isFinite)) throw invalid();
+    if (allowMissingAmount && fields[6] === "") values[5] = null;
+    if (values.length !== 6 || !values.slice(0, 5).every(Number.isFinite) ||
+        !(Number.isFinite(values[5]) || (allowMissingAmount && values[5] === null))) throw invalid();
     const [open, close, high, low, volume, amount] = values;
     if (Math.min(open, close, high, low) <= 0 || volume < 0 || amount < 0 ||
         low > Math.min(open, close) || high < Math.max(open, close) || high < low) throw invalid();

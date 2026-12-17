@@ -1,8 +1,8 @@
-import { fetchKlines } from "./kline-source.js";
+import { createResilientKlineSource } from "./tencent-kline-source.js";
 import { marketFor } from "./market-data.js";
 import { calculateFeatures } from "./indicators.js";
 
-export function createKlineHandler({ fetchSeries = fetchKlines, clock = Date.now } = {}) {
+export function createKlineHandler({ fetchSeries = createResilientKlineSource(), clock = Date.now } = {}) {
   const cache = new Map();
   const active = new Map();
   return async function klines(req, res) {
@@ -29,8 +29,8 @@ export function createKlineHandler({ fetchSeries = fetchKlines, clock = Date.now
     if (!active.has(key)) {
       const task = (async () => {
         const series = await fetchSeries(symbol, { interval });
-        let rawBars = [], warning = null;
-        if (interval === "daily") {
+        let rawBars = [], warning = series.sourceWarning ?? null;
+        if (interval === "daily" && series.source !== "tencent") {
           try { rawBars = (await fetchSeries(symbol, { interval, adjustment: "none" })).bars; }
           catch { warning = "不复权数据暂不可用，本次未计算涨跌停参考标记。"; }
         }
