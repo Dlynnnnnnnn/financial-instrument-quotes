@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import StockSearch from "./StockSearch.jsx";
 import AnnouncementSearch from "./AnnouncementSearch.jsx";
@@ -6,6 +6,8 @@ import AnnouncementDetail from "./AnnouncementDetail.jsx";
 import Hotspots from "./Hotspots.jsx";
 import { stocks } from "../api/stocks.js";
 import "./style.css";
+
+const MarketChart = lazy(() => import("./MarketChart.jsx"));
 
 const money = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
@@ -60,111 +62,6 @@ function MarketDoodle() {
   );
 }
 
-function Chart({ quote }) {
-  const { history, name } = quote;
-  const canvas = useRef(null);
-  const dateLabels = [...new Set([
-    history[0].date,
-    history[Math.floor(history.length / 2)].date,
-    history.at(-1).date,
-  ])];
-  const values = history.map((point) => point.close);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const spread = max - min || 1;
-  const ceiling = max + spread * 0.15;
-  const floor = min - spread * 0.12;
-  const labels = Array.from({ length: 4 }, (_, index) =>
-    money.format(ceiling - (index / 3) * (ceiling - floor)),
-  );
-
-  useEffect(() => {
-    const element = canvas.current;
-    const ctx = element.getContext("2d");
-    const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      const ratio = window.devicePixelRatio || 1;
-      element.width = Math.round(width * ratio);
-      element.height = Math.round(height * ratio);
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-
-      const margin = 4;
-      const bottom = height - margin;
-      const plotHeight = bottom - margin;
-      const edge = width - margin;
-      const series = getComputedStyle(element)
-        .getPropertyValue("--series")
-        .trim();
-      const points = history.map(({ close }, index) => [
-        margin + (index / Math.max(history.length - 1, 1)) * (edge - margin),
-        bottom - ((close - floor) / (ceiling - floor)) * plotHeight,
-      ]);
-
-      ctx.strokeStyle = "#9d9c93";
-      ctx.setLineDash([2, 5]);
-      for (let index = 0; index < 4; index++) {
-        const row = margin + (index / 3) * plotHeight;
-        ctx.beginPath();
-        ctx.moveTo(margin, row);
-        ctx.lineTo(edge, row);
-        ctx.stroke();
-      }
-      ctx.setLineDash([]);
-
-      const area = ctx.createLinearGradient(0, 0, 0, bottom);
-      area.addColorStop(0, `${series}22`);
-      area.addColorStop(1, `${series}00`);
-      ctx.beginPath();
-      ctx.moveTo(margin, bottom);
-      points.forEach(([x, y]) => ctx.lineTo(x, y));
-      ctx.lineTo(edge, bottom);
-      ctx.closePath();
-      ctx.fillStyle = area;
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(...points[0]);
-      points.slice(1).forEach(([x, y]) => ctx.lineTo(x, y));
-      ctx.strokeStyle = series;
-      ctx.lineWidth = 2;
-      ctx.lineJoin = "round";
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(...points.at(-1), 3, 0, Math.PI * 2);
-      ctx.fillStyle = series;
-      ctx.fill();
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [history, floor, ceiling]);
-
-  return (
-    <figure
-      className="chart"
-      aria-label={`${name}最近 ${history.length} 个交易日的不复权日线走势`}
-    >
-      <figcaption>
-        <span>日线走势 · 不复权</span>
-        <span>最近 {history.length} 个交易日</span>
-      </figcaption>
-      <div className="plot" aria-hidden="true">
-        <canvas ref={canvas} />
-        <ul className="chart-scale">
-          {labels.map((label, index) => (
-            <li key={index}>{label}</li>
-          ))}
-        </ul>
-        <div className="chart-dates">
-          {dateLabels.map((date) => (
-            <span key={date}>{date.slice(5).replace("-", "/")}</span>
-          ))}
-        </div>
-      </div>
-    </figure>
-  );
-}
-
 function Quote({ data, isSaved, onToggle, saveMessage }) {
   const trend = data.change < 0 ? "negative" : data.change > 0 ? "positive" : "flat";
   return (
@@ -198,7 +95,7 @@ function Quote({ data, isSaved, onToggle, saveMessage }) {
           {signed(data.change)} <span>({signed(data.changePercent)}%)</span>
         </span>
       </div>
-      <Chart quote={data} />
+      <Suspense fallback={<p className="kline-empty">正在加载行情图表…</p>}><MarketChart key={data.symbol} quote={data} /></Suspense>
       <dl className="stats">
         <div>
           <dt>前一收盘</dt>
@@ -297,7 +194,7 @@ function Home() {
           <div>
             <div className="eyebrow intro-market">沪深北 A 股 · 人民币</div>
             <h1>股票行情查询</h1>
-            <p>输入中文、英文、拼音或股票代码，查看最新报价与日线走势。</p>
+            <p>输入中文、英文、拼音或股票代码，查看真实行情、K线与量化指标。</p>
           </div>
           <MarketDoodle />
         </div>
@@ -362,7 +259,7 @@ function App() {
       <div hidden={!!id}><Home /></div>
       {id && <AnnouncementDetail key={id} id={id} />}
       <footer className="container footer">
-        行情来源：腾讯财经 · 公告来源：巨潮资讯网。
+        报价来源：腾讯财经 · K线来源：东方财富 · 公告来源：巨潮资讯网。
       </footer>
     </>
   );

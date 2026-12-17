@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
+      "^/api/klines(?:[?]|$)": "http://127.0.0.1:3001",
       "^/api/quote(?:[?]|$)": "http://127.0.0.1:3001",
       "^/api/announcements(?:[?]|$)": "http://127.0.0.1:3001",
       "^/api/hotspots(?:[?]|$)": "http://127.0.0.1:3001",

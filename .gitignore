@@ -13,6 +13,7 @@
 !/src/
 !/src/*.css
 !/src/*.jsx
+!/src/*.js
 !/src/fonts/
 !/src/fonts/tsanger-feibai-w05.woff2
 !/src/fonts/reeji-zhenyan.woff2
