@@ -160,8 +160,6 @@ Render 的 Web Service 文件系统不适合保存生产数据库，因此必须
 4. 在 Web Service 环境变量中新增 `TAVILY_API_KEY`（从 Tavily 控制台创建 API Key）；
 5. 保存并部署后，访问 Render 分配的 HTTPS 地址，查询股票即可查看热点报道。
 
-不要把真实 `DATABASE_URL` 写入 Git、README、前端代码或截图。连接串可能包含数据库密码。
-
 ## 已验证场景
 
 在本地已验证：
