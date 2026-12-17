@@ -8,6 +8,7 @@ import { stocks } from "../api/stocks.js";
 import "./style.css";
 
 const MarketChart = lazy(() => import("./MarketChart.jsx"));
+const MarketInsights = lazy(() => import("./MarketInsights.jsx"));
 
 const money = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
@@ -111,6 +112,7 @@ function Quote({ data, isSaved, onToggle, saveMessage }) {
         </div>
       </dl>
       <p className="quote-source">来源：{data.sourceName} · 查询时更新，服务端缓存 30 秒。日线当日数据随行情更新，可能存在延迟。</p>
+      <Suspense fallback={<p className="insight-empty">正在加载资金与市场观察…</p>}><MarketInsights key={data.symbol} quote={data} /></Suspense>
     </article>
   );
 }
