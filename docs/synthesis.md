@@ -82,7 +82,7 @@
 
 ## 交付与复现
 
-`examples/002594-synthesis.md` 和 JSON 为真实数据完整样例，使用规则分析。`examples/historical-events.md` 和 JSON 包含12条真实历史公告，其中只有部分具备精确时间。严格窗口与两种日期假设下的敏感性观察单列，假设值不进入评分或严格统计。
+`examples/002594-synthesis-production.md` 和 JSON 为 Render 自动生成的完整实例，包含4份公告和1篇报道，文本分2.65、技术分−0.60、综合分0.86。该实例未配置 LLM，使用规则分析。本地独立样例保存在 `examples/002594-synthesis.md` 和 JSON。`examples/historical-events.md` 和 JSON 包含12条真实历史公告，其中只有部分具备精确时间。严格窗口与两种日期假设下的敏感性观察单列，假设值不进入评分或严格统计。
 
 执行 `npm test` 和 `npm run build` 验证项目，`npm run dev` 启动本地前后端。可运行 `node scripts/evaluate-synthesis.js 002594 2026-12-24` 重新抓取观察表，结果随来源变化。
 
