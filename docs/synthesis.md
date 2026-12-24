@@ -76,11 +76,33 @@
 | `LLM_API_KEY` | 模型服务密钥 |
 | `LLM_BASE_URL` | HTTPS Chat Completions 基址，通常以 `/v1` 结尾 |
 | `LLM_MODEL` | 服务支持的模型名称 |
+| `LLM_TIMEOUT_MS` | 请求与响应正文读取的超时毫秒数，默认60000，范围1000至120000 |
 | `ANALYSIS_CACHE_SECONDS` | 缓存秒数，默认900，范围60至86400 |
 
-使用 DeepSeek 官方接口时，基址可填写 `https://api.deepseek.com` 或 `https://api.deepseek.com/v1`，模型名称填写账户实际可用的模型。后端对域名严格等于 `api.deepseek.com` 的请求添加 `thinking: { type: 'disabled' }`，同时保留 JSON 输出格式、2800 输出 token 上限及30秒超时。其他兼容服务和第三方代理沿用通用请求格式，未自动添加该服务专用参数。修改环境变量并重新部署后，在前端点击“重新生成”，成功时显示“LLM 复核 + 规则评分”，JSON 的 `llmStatus` 为 `success`。已有历史报告保持原模式。
+使用 DeepSeek 官方接口时，基址可填写 `https://api.deepseek.com` 或 `https://api.deepseek.com/v1`，模型名称填写账户实际可用的模型。后端对域名严格等于 `api.deepseek.com` 的请求添加 `thinking: { type: 'disabled' }`，同时保留 JSON 输出格式、2800 输出 token 上限，默认60秒超时。其他兼容服务和第三方代理沿用通用请求格式，未自动添加该服务专用参数。修改环境变量并重新部署后，在前端点击“重新生成”，成功时显示“LLM 复核 + 规则评分”，JSON 的 `llmStatus` 为 `success`。已有历史报告保持原模式。
 
-模型最多处理20条文本，单篇4000字符。正文初始预算26000字符，整个证据 JSON 再限制至30000字符。超出时截断正文并记录标志。请求超时30秒。未配置完整变量时直接使用规则报告，不发起模型请求。证据校验无法完全消除模型幻觉，定性观点仍需复核。
+模型最多处理20条文本，单篇4000字符。正文初始预算26000字符，整个证据 JSON 再限制至30000字符。超出时截断正文并记录标志。请求默认60秒超时，可用 `LLM_TIMEOUT_MS` 调整。未配置完整变量时直接使用规则报告，不发起模型请求。证据校验无法完全消除模型幻觉，定性观点仍需复核。
+
+## 模型失败诊断
+
+`events` 是可选修正数组，省略时保留原有规则事件。多空观点、风险审查和归纳仍需通过结构校验。兼容完整 JSON 代码围栏，继续拒绝虚构引用编号、非原文证据、越界数值和方向矛盾。请求提示限制各段长度以降低截断风险。
+
+失败报告保存 `llmFailure`，包含固定错误码、失败阶段、耗时，以及适用的 HTTP 状态码或超时值。风险审查区直接显示具体原因，Render 日志通过 `Synthesis LLM fallback` 检索。日志不保存 API Key、请求正文、服务商错误正文或原始异常。失败时保留规则评分和已有风险结论。
+
+| 错误码 | 含义与处理 |
+| --- | --- |
+| `authentication` | HTTP 401/403，检查服务商密钥及访问权限 |
+| `quota` | HTTP 402，检查余额或调用额度 |
+| `rate-limit` | HTTP 429，等待后重试 |
+| `endpoint-or-model` | HTTP 404，核对接口地址及模型名称 |
+| `request-rejected` | HTTP 400，检查服务商支持的请求参数 |
+| `timeout` | 超过配置时限，可检查服务延迟或适度增加超时 |
+| `network` / `upstream-unavailable` | 连接失败或服务端异常 |
+| `invalid-json` / `empty-response` / `output-truncated` | 输出格式、空正文或长度问题 |
+| `invalid-output` / `invalid-evidence` / `inconsistent-direction` | 字段、引用证据或情感方向校验失败 |
+| `config` / `input-limit` / `internal` | 配置、输入预算或内部处理失败 |
+
+修复配置后点击“重新生成”以绕过报告缓存。已持久化的历史报告保留原始状态，避免混淆原始生成结果。
 
 ## 交付与复现
 
