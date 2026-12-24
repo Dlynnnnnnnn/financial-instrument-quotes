@@ -1,5 +1,5 @@
 {
-  "id": "057824f0-5a58-4520-aae3-84e5c38d1fed",
+  "id": "2c61a20c-7752-4237-8fdf-27d9fe59b5ad",
   "to": "2026-12-24",
   "from": "2026-11-25",
   "mode": "rule",
@@ -9932,8 +9932,8 @@
     "probabilityCalibrated": false
   },
   "symbol": "002594",
-  "version": "1.0.1",
-  "cacheKey": "eccbe2e53dfd0ea5e81a0a6fdfcc4f7ce6d9e93e7a447d6ff0b82139da805e7b",
+  "version": "1.0.2",
+  "cacheKey": "7a8181b7e9886966874b9201383f13be03ba3edd4f02558f77e30a85a1a41d1a",
   "warnings": [
     "实时热点当前不可用，尝试读取已存档快照。",
     "3条文本只有日期或时间未知，参与情绪汇总，未作严格事件窗口关联。",
@@ -9959,9 +9959,10 @@
     "duplicatesRemoved": 0,
     "missingComponents": 0,
     "completeWindowCount": 1,
-    "statisticalConfidence": null
+    "statisticalConfidence": null,
+    "excludedSearchPageCount": 0
   },
-  "generatedAt": "2026-12-24T12:56:24.128Z",
+  "generatedAt": "2026-12-24T13:03:04.863Z",
   "inputSummary": {
     "to": "2026-12-24",
     "from": "2026-11-25",
@@ -9970,10 +9971,9 @@
     "analysisAsOf": "2026-12-24",
     "cutoffPolicy": "所有技术指标只使用分析截止日前的完整K线。后5日收益仅为回顾结果，未输入评分或LLM观点。无时间文本不参与严格事件窗口。",
     "hotspotCount": 0,
-    "scoreVersion": "1.0.1",
+    "scoreVersion": "1.0.2",
     "historyPolicy": "抓取时间与发布时间分开保存。历史公告不等于当时已被本系统观察到，未开展无前视偏差预测回测。",
     "announcementCount": 4,
     "textCleaningVersion": 1
-  },
-  "cached": true
+  }
 }

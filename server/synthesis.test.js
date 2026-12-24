@@ -78,3 +78,9 @@ test('news listings and quote pages cannot become fresh sentiment evidence',()=>
   assert.equal(run.dataQuality.excludedSearchPageCount,2);
   assert.ok(run.warnings.some(w=>w.includes('列表页')));
 });
+
+test('known quote, company statement and news-feed routes remain excluded with short titles',()=>{
+  const urls=['https://hk.investing.com/equities/byd-a','https://cn.tradingview.com/symbols/SZSE-002594/news','https://wdatacn.aastocks.com/sc/cnhk/analysis/company-fundamental/earnings-summary?shsymbol=002594'];
+  const run=buildSynthesisReport({...fixture,texts:urls.map((url,i)=>({id:String(i),url,title:'比亚迪',text:'净利润增长',sourceType:'hotspot',publishedAt:'2026-10-05T08:00:00+08:00'}))});
+  assert.equal(run.events.length,0);assert.equal(run.dataQuality.excludedSearchPageCount,3);
+});

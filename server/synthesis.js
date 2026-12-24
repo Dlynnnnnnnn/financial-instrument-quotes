@@ -80,8 +80,11 @@ export function buildSynthesisReport(input) {
   let excludedSearchPageCount=0;
   const selected=texts.filter(item=>{
     if(item.sourceType!=='announcement'){
-      let path='';try{path=new URL(item.url).pathname}catch{}
-      const listing=/最新消息.*股票资讯|股票最新价格行情|实时走势图|历史数据|股吧.*股吧/.test(item.title??'')||/\/equities\/[^/]+-news(?:\/\d+)?\/?$/.test(path);
+      let path='',host='';try{const url=new URL(item.url);path=url.pathname;host=url.hostname}catch{}
+      const listing=/最新消息.*股票资讯|股票最新价格行情|实时走势图|历史数据|股吧.*股吧/.test(item.title??'')||/\/equities\/[^/]+-news(?:\/\d+)?\/?$/.test(path)
+        ||(/(^|\.)investing\.com$/.test(host)&&/^\/equities\/[^/]+\/?$/.test(path))
+        ||(/(^|\.)tradingview\.com$/.test(host)&&/^\/symbols\/[^/]+(?:\/news)?\/?$/.test(path))
+        ||(/(^|\.)aastocks\.com$/.test(host)&&/\/company-fundamental\//.test(path));
       if(listing){excludedSearchPageCount++;return false;}
     }
     if(!item.publishedAt) return Boolean(item.fetchedAt && chinaDay(item.fetchedAt)>=from && chinaDay(item.fetchedAt)<=to);
