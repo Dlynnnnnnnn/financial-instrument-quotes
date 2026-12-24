@@ -9,6 +9,7 @@ import "./style.css";
 
 const MarketChart = lazy(() => import("./MarketChart.jsx"));
 const MarketInsights = lazy(() => import("./MarketInsights.jsx"));
+const Synthesis = lazy(() => import("./Synthesis.jsx"));
 
 const money = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
@@ -221,6 +222,7 @@ function Home() {
                   onToggle={toggleStock}
                   saveMessage={saveMessage}
                 />
+                <Suspense fallback={<p className="insight-empty">正在加载综合研判…</p>}><Synthesis key={state.data.symbol} quote={state.data} /></Suspense>
                 <Hotspots quote={state.data} />
               </>
             ) : (

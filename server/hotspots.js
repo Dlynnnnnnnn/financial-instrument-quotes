@@ -10,7 +10,7 @@ function publishedAt(value) {
   return Number.isFinite(date.getTime()) ? date.toISOString() : null;
 }
 
-export function createHotspotHandler({ apiKey = () => process.env.TAVILY_API_KEY, fetchImpl = fetch, clock = Date.now } = {}) {
+export function createHotspotHandler({ apiKey = () => process.env.TAVILY_API_KEY, fetchImpl = fetch, clock = Date.now, store = null } = {}) {
   const cache = new Map();
   const active = new Map();
 
@@ -84,6 +84,10 @@ export function createHotspotHandler({ apiKey = () => process.env.TAVILY_API_KEY
         }];
       }).slice(0, 6);
       const data = { symbol, name, source: "Tavily Search", fetchedAt: new Date(clock()).toISOString(), results };
+      if (store) {
+        try { await store.saveHotspots(symbol, results, data.fetchedAt); }
+        catch { data.warning = "热点已返回，但历史快照保存失败。"; }
+      }
       cache.set(cacheKey, { data, time: clock() });
       if (cache.size > 100) cache.delete(cache.keys().next().value);
       return data;

@@ -22,3 +22,10 @@
 !/public/font-licenses/
 !/public/font-licenses/tsanger-feibai.pdf
 !/public/font-licenses/yusei-magic-ofl.txt
+!/docs/
+!/docs/*.md
+!/scripts/
+!/scripts/*.js
+!/examples/
+!/examples/*.md
+!/examples/*.json

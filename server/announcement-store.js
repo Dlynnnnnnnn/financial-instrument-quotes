@@ -1,4 +1,5 @@
 import pg from "pg";
+import { createSynthesisStore, synthesisSchema } from "./synthesis-store.js";
 
 const schema = `
   CREATE TABLE IF NOT EXISTS announcements (
@@ -41,9 +42,9 @@ export function createAnnouncementStore({ production }) {
         try {
           if (connectionString) {
             db.on("error", (error) => console.error("Announcement database idle client:", error.message));
-            await db.query(schema);
+            await db.query(schema + synthesisSchema);
           } else {
-            await db.exec(schema);
+            await db.exec(schema + synthesisSchema);
           }
           return db;
         } catch (error) {
@@ -62,6 +63,7 @@ export function createAnnouncementStore({ production }) {
   const query = async (text, args) => (await (await open()).query(text, args)).rows;
   return {
     enabled: !production || Boolean(process.env.DATABASE_URL),
+    synthesis: createSynthesisStore(query),
     async getFetch(key) {
       const [row] = await query("SELECT * FROM announcement_fetches WHERE query_key = $1", [key]);
       return row;
