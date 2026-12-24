@@ -77,10 +77,17 @@ export function buildSynthesisReport(input) {
   const indexMap=new Map(indexBars.map(b=>[b.date,b]));
   const common=bars.filter(b=>indexMap.has(b.date)).slice(-21);
   const excessReturn=common.length===21?((common.at(-1).close/common[0].close-1)-(indexMap.get(common.at(-1).date).close/indexMap.get(common[0].date).close-1))*100:null;
+  let excludedSearchPageCount=0;
   const selected=texts.filter(item=>{
+    if(item.sourceType!=='announcement'){
+      let path='';try{path=new URL(item.url).pathname}catch{}
+      const listing=/最新消息.*股票资讯|股票最新价格行情|实时走势图|历史数据|股吧.*股吧/.test(item.title??'')||/\/equities\/[^/]+-news(?:\/\d+)?\/?$/.test(path);
+      if(listing){excludedSearchPageCount++;return false;}
+    }
     if(!item.publishedAt) return Boolean(item.fetchedAt && chinaDay(item.fetchedAt)>=from && chinaDay(item.fetchedAt)<=to);
     const day=chinaDay(item.publishedAt);return day>=from&&day<=to&&new Date(item.publishedAt)<=new Date(generatedAt);
   });
+  if(excludedSearchPageCount)warnings.push(excludedSearchPageCount+'条行情页或新闻列表页已剔除，页面更新时间不能作为其中旧闻的发布时间。');
   const normalized=selected.map(extractTextEvent);
   const deduped=deduplicateEvents(normalized);
   const events=attachEventWindows(deduped,bars,indexBars,asOf);
@@ -92,7 +99,7 @@ export function buildSynthesisReport(input) {
   warnings.push('规则词典不能可靠解释财报数表、否定句和复杂语义，事件方向需人工复核。');
   if(to<chinaDay(generatedAt)) warnings.push('历史区间为事后整理，当前抓取的公告修订版和前复权序列可能含事后信息。本结果不能作为无前视偏差的预测回测。');
   const quality=Math.max(0,Math.min(100,100-(events.length?0:35)-missingComponents*10-(events.length?missing/events.length*20:0)-(bars.length<60?10:0)-(input.stock.sourceWarning?5:0)));
-  const dataQuality={score:rounded(quality),textCount:events.length,rawTextCount:normalized.length,duplicatesRemoved:normalized.length-events.length,preciseTimeCount:events.length-missing,unpairedCount:events.filter(e=>!e.window.complete).length,completeWindowCount:events.filter(e=>e.window.complete).length,barsCount:bars.length,missingComponents,statisticalConfidence:null,confidenceNote:'数据质量仅衡量覆盖和完整性，未经过统计校准，不是预测准确率。'};
+  const dataQuality={excludedSearchPageCount,score:rounded(quality),textCount:events.length,rawTextCount:normalized.length,duplicatesRemoved:normalized.length-events.length,preciseTimeCount:events.length-missing,unpairedCount:events.filter(e=>!e.window.complete).length,completeWindowCount:events.filter(e=>e.window.complete).length,barsCount:bars.length,missingComponents,statisticalConfidence:null,confidenceNote:'数据质量仅衡量覆盖和完整性，未经过统计校准，不是预测准确率。'};
   const report=ruleNarrative(events,scores,warnings,{asOf,name});
   const fundBars=(input.fundFlow?.bars??[]).filter(b=>b.date<=asOf);
   const historicalFund=to<chinaDay(generatedAt);

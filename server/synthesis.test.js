@@ -70,3 +70,11 @@ test('LLM request keeps the complete evidence payload within 30000 characters',a
   const result=await enrichWithLlm(run,{apiKey:'secret',baseUrl:'https://example.com/v1',model:'test',fetchImpl:async(url,init)=>{size=JSON.parse(init.body).messages[1].content.length;return{ok:true,json:async()=>({choices:[{message:{content:JSON.stringify(value)}}]})}}});
   assert.equal(result.mode,'llm');assert.ok(size<=30000);assert.equal(result.llmTruncated,true);
 });
+
+test('news listings and quote pages cannot become fresh sentiment evidence',()=>{
+  const common={sourceType:'hotspot',publishedAt:'2026-10-05T08:00:00+08:00',text:'比亚迪销量同比增长'};
+  const run=buildSynthesisReport({...fixture,texts:[...fixture.texts,{...common,id:'listing',title:'比亚迪最新消息_今日股票资讯',url:'https://cn.investing.com/equities/byd-news/20'},{...common,id:'quote',title:'比亚迪实时走势图',url:'https://cn.investing.com/equities/byd'},{...common,id:'article',title:'比亚迪本月发布产销报告',url:'https://example.com/news/byd-sales'}]});
+  assert.deepEqual(run.events.map(e=>e.id).sort(),['1','article']);
+  assert.equal(run.dataQuality.excludedSearchPageCount,2);
+  assert.ok(run.warnings.some(w=>w.includes('列表页')));
+});

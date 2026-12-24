@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-export const synthesisVersion = '1.0.1';
+export const synthesisVersion = '1.0.2';
 export const clamp = (value, min = -100, max = 100) => Math.max(min, Math.min(max, value));
 export const rounded = (n) => Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
 export const fingerprint = (text) => createHash('sha256').update(String(text)).digest('hex');
