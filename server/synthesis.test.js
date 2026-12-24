@@ -63,6 +63,35 @@ test('validated LLM evidence can revise text features while server retains score
   const rejected=await enrichWithLlm(run,options);assert.equal(rejected.mode,'rule');assert.equal(rejected.llmStatus,'fallback');assert.deepEqual(rejected.scores,run.scores);
 });
 
+test('DeepSeek official requests disable thinking and preserve JSON output settings',async()=>{
+  const run=buildSynthesisReport(fixture);
+  const output={events:[],bullCase:[],bearCase:[],riskReview:[],summary:'信息有限。'};
+  for(const baseUrl of ['https://api.deepseek.com','https://api.deepseek.com/v1/']){
+    const result=await enrichWithLlm(run,{apiKey:'test-secret',baseUrl,model:'deepseek-flash',fetchImpl:async(url,init)=>{
+      const body=JSON.parse(init.body);
+      assert.deepEqual(body.thinking,{type:'disabled'});
+      assert.deepEqual(body.response_format,{type:'json_object'});
+      assert.equal(body.max_tokens,2800);
+      assert.equal(url,baseUrl.replace(/\/$/,'')+'/chat/completions');
+      return{ok:true,json:async()=>({choices:[{message:{content:JSON.stringify(output)}}]})};
+    }});
+    assert.equal(result.llmStatus,'success',baseUrl);
+  }
+});
+
+test('other compatible endpoints receive no DeepSeek-only thinking option',async()=>{
+  const run=buildSynthesisReport(fixture);
+  const output={events:[],bullCase:[],bearCase:[],riskReview:[],summary:'信息有限。'};
+  for(const baseUrl of ['https://example.com/v1','https://api.deepseek.com.example.com/v1']){
+    const result=await enrichWithLlm(run,{apiKey:'test-secret',baseUrl,model:'test',fetchImpl:async(url,init)=>{
+      const body=JSON.parse(init.body);
+      assert.equal(Object.hasOwn(body,'thinking'),false);
+      return{ok:true,json:async()=>({choices:[{message:{content:JSON.stringify(output)}}]})};
+    }});
+    assert.equal(result.llmStatus,'success',baseUrl);
+  }
+});
+
 test('LLM request keeps the complete evidence payload within 30000 characters',async()=>{
   const run=buildSynthesisReport(fixture);let size;
   run.events=Array.from({length:20},(_,i)=>({...run.events[0],id:String(i),title:'标题'.repeat(120),text:'文本'.repeat(2000),source:'来源'.repeat(100)}));
